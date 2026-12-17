@@ -7,7 +7,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Projects | Kartikay Dhir</title>
-  <meta name="description" content="Kartikay Dhir - IT Support student and former Bell field technician. Active Directory, Windows Server and networking.">
+  <meta name="description" content="Kartikay Dhir - IT student and former Bell field technician. Windows Server, Active Directory, Exchange, Cisco networking, firewalls, VPN and VoIP.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap">
@@ -26,6 +26,7 @@
       <a href="index.html">Home</a>
       <a href="experience.html">Experience</a>
       <a href="projects.html" class="active" aria-current="page">Projects</a>
+      <a href="contact.html">Contact</a>
     </nav>
   </div>
 </header>
@@ -39,13 +40,42 @@
 
     <!-- Filter buttons: data-filter matches data-cat on each card -->
     <div class="filters" role="group" aria-label="Filter projects">
-      <button class="chip-btn" type="button" data-filter="all" aria-pressed="true">All (3)</button>
+      <button class="chip-btn" type="button" data-filter="all" aria-pressed="true">All (5)</button>
+      <button class="chip-btn" type="button" data-filter="networking" aria-pressed="false">Networking</button>
       <button class="chip-btn" type="button" data-filter="netadmin" aria-pressed="false">Network Administration</button>
       <button class="chip-btn" type="button" data-filter="db" aria-pressed="false">Databases</button>
     </div>
 
     <!-- ================= PROJECT CARDS (newest first) ================= -->
     <div class="p-grid">
+    <article class="job-card p-card" data-cat="networking">
+      <span class="academic-badge" title="Academic project: Computer Systems Technology, Durham College"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v6"/></svg>Academic project</span>
+      <button class="p-media" type="button" data-dialog-open="vpn-topology" aria-label="View topology"><img src="images/projects/vpn-topology.jpg" alt="Network topology of the secure site-to-site IPsec VPN between the Toronto head office and the Oshawa branch office" loading="lazy"><span class="glare"></span><span class="zoom">View topology</span></button>
+      <div class="p-body">
+        <div class="p-meta"><span class="pill date">Nov 2026 - Dec 2026</span><span class="pill kind">Group project</span></div>
+        <h2>Secure Site-to-Site IPsec VPN with Cisco Firepower</h2>
+        <p class="sum">Two offices joined by an IKEv2 IPsec tunnel on Cisco Firepower 1010 firewalls, with DMZ segmentation, NAT and IPS. 10 of 10 tests passed.</p>
+        <ul class="chips"><li>Cisco Firepower (FTD)</li><li>IPsec / IKEv2</li><li>NAT / PAT</li><li>Firewall Policy</li><li>+6 more</li></ul>
+        <div class="p-actions">
+          <button class="btn btn-green" type="button" data-dialog-open="vpn-details">View details</button>
+          <button class="btn btn-dark" type="button" data-dialog-open="vpn-media">View media</button>
+        </div>
+      </div>
+    </article>
+    <article class="job-card p-card" data-cat="networking">
+      <span class="academic-badge" title="Academic project: Computer Systems Technology, Durham College"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v6"/></svg>Academic project</span>
+      <button class="p-media" type="button" data-dialog-open="voip-topology" aria-label="View topology"><img src="images/projects/voip-physical.jpg" alt="Physical topology of the multi-branch VoIP network with a Cisco C8200 router, Catalyst switches, FreePBX servers and Cisco CME" loading="lazy"><span class="glare"></span><span class="zoom">View topology</span></button>
+      <div class="p-body">
+        <div class="p-meta"><span class="pill date">Nov 2026 - Dec 2026</span><span class="pill kind">Group project</span></div>
+        <h2>Multi-Branch VoIP Network with FreePBX &amp; Cisco CME</h2>
+        <p class="sum">Three branch phone systems and a Cisco CME site on one 4-digit dial plan, over a segmented VLAN network with full-mesh SIP trunks.</p>
+        <ul class="chips"><li>FreePBX</li><li>Cisco CME</li><li>SIP / PJSIP</li><li>VLANs &amp; 802.1Q</li><li>+6 more</li></ul>
+        <div class="p-actions">
+          <button class="btn btn-green" type="button" data-dialog-open="voip-details">View details</button>
+          <button class="btn btn-dark" type="button" data-dialog-open="voip-media">View media</button>
+        </div>
+      </div>
+    </article>
     <article class="job-card p-card" data-cat="netadmin">
       <span class="academic-badge" title="Academic project: INFT 3107 Network Administration 3, Durham College"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v6"/></svg>Academic project</span>
       <button class="p-media" type="button" data-dialog-open="adx-topology" aria-label="View topology"><img src="images/projects/adx-topology.jpg" alt="Network topology of the multi-site Active Directory and Exchange Server 2019 lab" loading="lazy"><span class="glare"></span><span class="zoom">View topology</span></button>
@@ -94,6 +124,177 @@
 </section>
 
 <!-- ================= POP-UPS: TOPOLOGY (click the card picture), DETAILS (text) and MEDIA (topology + PDF) ================= -->
+<dialog id="vpn-details" class="resume-dialog" aria-label="Secure Site-to-Site IPsec VPN details">
+  <div class="resume-bar"><strong>Project details</strong><span><button type="button" data-dialog-close>Close</button></span></div>
+  <div class="detail">
+    <div class="p-meta"><span class="pill date">Nov 2026 - Dec 2026</span><span class="pill kind">Group project</span></div>
+    <h2>Secure Site-to-Site IPsec VPN with Cisco Firepower</h2>
+      <p>Four-person group project. We designed, built and tested a secure two-site network for a scenario company, Hexangle IT Services, connecting a Toronto head office and an Oshawa branch office. Each site is protected by a Cisco Firepower 1010 running Firepower Threat Defense (FTD), managed with Firepower Device Manager (FDM), and a Cisco router simulates the ISP between them.</p>
+      <p><strong>Security design:</strong> an IKEv2 site-to-site IPsec VPN (AES-256, SHA-256, DH group 14) that carries only Inside-to-Inside traffic; Inside, DMZ and management zones at each site; NAT exemption for the tunnel, PAT for internet access and static NAT publishing each DMZ web server; a seven-rule access control policy with default deny and logging; and Snort IPS, with Maximum Detection on internet-facing rules.</p>
+      <p><strong>My role:</strong> Head Office Manager. I configured the Head Office firewall end to end (interfaces, security zones, routing, objects, NAT, the access control policy, the VPN and IPS), matched every VPN setting with the Branch Office firewall, and wrote the implementation report.</p>
+      <p><strong>Validation:</strong> 10 of 10 acceptance tests passed. The tunnel came up, pings between the two Inside networks ran with 0% packet loss, Inside-to-DMZ traffic was blocked in both directions, the DMZ servers were reachable only over HTTP/HTTPS, and every blocked attempt was logged.</p>
+      <p><strong>Lesson learned:</strong> the NAT exemption has to sit above the PAT rules. Otherwise VPN traffic is translated and never matches the tunnel.</p>
+    <h3>Skills used</h3>
+    <ul class="chips"><li>Cisco Firepower (FTD)</li><li>Firepower Device Manager</li><li>IPsec / IKEv2</li><li>Site-to-Site VPN</li><li>NAT / PAT</li><li>Firewall Policy</li><li>Snort IPS</li><li>DMZ Segmentation</li><li>Cisco IOS</li><li>Troubleshooting</li></ul>
+    <div class="btn-row" style="margin-top:24px"><button class="btn btn-green" type="button" data-dialog-open="vpn-media">View media</button></div>
+  </div>
+</dialog>
+<dialog id="voip-details" class="resume-dialog" aria-label="Multi-Branch VoIP Network details">
+  <div class="resume-bar"><strong>Project details</strong><span><button type="button" data-dialog-close>Close</button></span></div>
+  <div class="detail">
+    <div class="p-meta"><span class="pill date">Nov 2026 - Dec 2026</span><span class="pill kind">Group project</span></div>
+    <h2>Multi-Branch VoIP Network with FreePBX &amp; Cisco CME</h2>
+      <p>Three-person group project. We built a voice network for three branch offices, each with its own FreePBX server, and joined them with an existing Cisco CME site on a single four-digit dial plan in which the first digit selects the site.</p>
+      <p><strong>Network:</strong> five VLANs across four Cisco Catalyst switches, router-on-a-stick routing and DHCP on a Cisco C8200 (including option 150 for the CME phones), pruned 802.1Q trunks and a separate management VLAN.</p>
+      <p><strong>Voice:</strong> a full mesh of PJSIP trunks with outbound routes for each site, Linphone softphones registered on every FreePBX server, and Cisco IP Communicator registered to CME. User features include caller ID, user directories, music on hold and voicemail.</p>
+      <p><strong>My role:</strong> Branch KD Lead. I deployed the FreePBX-KD server and extensions 1001 to 1003, built the KD SIP trunks and outbound routes to Branch MA, Branch AT and CME, configured caller ID and the KD user directory, and co-authored the implementation report.</p>
+      <p><strong>Packet analysis:</strong> a Wireshark capture of voicemail playback, decoded to audio, showed G.711 µ-law in 20 ms packets with 0 packets lost and 0.2 ms mean jitter. The review also found that the FreePBX-to-CME trunks pointed at CME's SCCP port (2000) instead of its SIP port (5060), and documented the fix.</p>
+    <h3>Skills used</h3>
+    <ul class="chips"><li>FreePBX</li><li>Cisco CME</li><li>SIP / PJSIP</li><li>VLANs &amp; 802.1Q</li><li>Inter-VLAN Routing</li><li>DHCP</li><li>Wireshark</li><li>RTP / G.711</li><li>Cisco IOS</li><li>Troubleshooting</li></ul>
+    <div class="btn-row" style="margin-top:24px"><button class="btn btn-green" type="button" data-dialog-open="voip-media">View media</button></div>
+  </div>
+</dialog>
+<dialog id="vpn-media" class="resume-dialog" aria-label="Secure Site-to-Site IPsec VPN media">
+  <div class="resume-bar"><strong>IPsec VPN: topology and project PDF</strong><span><a href="projects/Secure-Site-to-Site-IPsec-VPN-Report.pdf" download>Download PDF</a><button type="button" data-dialog-close>Close</button></span></div>
+  <div class="resume-pages">
+    <p class="media-label">Network topology</p>
+    <img src="images/projects/vpn-topology.jpg" alt="Network topology of the secure site-to-site IPsec VPN" loading="lazy" style="max-width:1000px">
+    <p class="media-label">Project document</p>
+    <img src="images/projects/vpn-page-01.jpg" alt="IPsec VPN implementation report, page 1" loading="lazy">
+    <img src="images/projects/vpn-page-02.jpg" alt="IPsec VPN implementation report, page 2" loading="lazy">
+    <img src="images/projects/vpn-page-03.jpg" alt="IPsec VPN implementation report, page 3" loading="lazy">
+    <img src="images/projects/vpn-page-04.jpg" alt="IPsec VPN implementation report, page 4" loading="lazy">
+    <img src="images/projects/vpn-page-05.jpg" alt="IPsec VPN implementation report, page 5" loading="lazy">
+    <img src="images/projects/vpn-page-06.jpg" alt="IPsec VPN implementation report, page 6" loading="lazy">
+    <img src="images/projects/vpn-page-07.jpg" alt="IPsec VPN implementation report, page 7" loading="lazy">
+    <img src="images/projects/vpn-page-08.jpg" alt="IPsec VPN implementation report, page 8" loading="lazy">
+    <img src="images/projects/vpn-page-09.jpg" alt="IPsec VPN implementation report, page 9" loading="lazy">
+    <img src="images/projects/vpn-page-10.jpg" alt="IPsec VPN implementation report, page 10" loading="lazy">
+    <img src="images/projects/vpn-page-11.jpg" alt="IPsec VPN implementation report, page 11" loading="lazy">
+    <img src="images/projects/vpn-page-12.jpg" alt="IPsec VPN implementation report, page 12" loading="lazy">
+    <img src="images/projects/vpn-page-13.jpg" alt="IPsec VPN implementation report, page 13" loading="lazy">
+    <img src="images/projects/vpn-page-14.jpg" alt="IPsec VPN implementation report, page 14" loading="lazy">
+    <img src="images/projects/vpn-page-15.jpg" alt="IPsec VPN implementation report, page 15" loading="lazy">
+    <img src="images/projects/vpn-page-16.jpg" alt="IPsec VPN implementation report, page 16" loading="lazy">
+    <img src="images/projects/vpn-page-17.jpg" alt="IPsec VPN implementation report, page 17" loading="lazy">
+    <img src="images/projects/vpn-page-18.jpg" alt="IPsec VPN implementation report, page 18" loading="lazy">
+    <img src="images/projects/vpn-page-19.jpg" alt="IPsec VPN implementation report, page 19" loading="lazy">
+    <img src="images/projects/vpn-page-20.jpg" alt="IPsec VPN implementation report, page 20" loading="lazy">
+    <img src="images/projects/vpn-page-21.jpg" alt="IPsec VPN implementation report, page 21" loading="lazy">
+    <img src="images/projects/vpn-page-22.jpg" alt="IPsec VPN implementation report, page 22" loading="lazy">
+    <img src="images/projects/vpn-page-23.jpg" alt="IPsec VPN implementation report, page 23" loading="lazy">
+    <img src="images/projects/vpn-page-24.jpg" alt="IPsec VPN implementation report, page 24" loading="lazy">
+    <img src="images/projects/vpn-page-25.jpg" alt="IPsec VPN implementation report, page 25" loading="lazy">
+    <img src="images/projects/vpn-page-26.jpg" alt="IPsec VPN implementation report, page 26" loading="lazy">
+    <img src="images/projects/vpn-page-27.jpg" alt="IPsec VPN implementation report, page 27" loading="lazy">
+    <img src="images/projects/vpn-page-28.jpg" alt="IPsec VPN implementation report, page 28" loading="lazy">
+    <img src="images/projects/vpn-page-29.jpg" alt="IPsec VPN implementation report, page 29" loading="lazy">
+    <img src="images/projects/vpn-page-30.jpg" alt="IPsec VPN implementation report, page 30" loading="lazy">
+    <img src="images/projects/vpn-page-31.jpg" alt="IPsec VPN implementation report, page 31" loading="lazy">
+    <img src="images/projects/vpn-page-32.jpg" alt="IPsec VPN implementation report, page 32" loading="lazy">
+    <img src="images/projects/vpn-page-33.jpg" alt="IPsec VPN implementation report, page 33" loading="lazy">
+    <img src="images/projects/vpn-page-34.jpg" alt="IPsec VPN implementation report, page 34" loading="lazy">
+    <img src="images/projects/vpn-page-35.jpg" alt="IPsec VPN implementation report, page 35" loading="lazy">
+    <img src="images/projects/vpn-page-36.jpg" alt="IPsec VPN implementation report, page 36" loading="lazy">
+    <img src="images/projects/vpn-page-37.jpg" alt="IPsec VPN implementation report, page 37" loading="lazy">
+    <img src="images/projects/vpn-page-38.jpg" alt="IPsec VPN implementation report, page 38" loading="lazy">
+    <img src="images/projects/vpn-page-39.jpg" alt="IPsec VPN implementation report, page 39" loading="lazy">
+    <img src="images/projects/vpn-page-40.jpg" alt="IPsec VPN implementation report, page 40" loading="lazy">
+    <img src="images/projects/vpn-page-41.jpg" alt="IPsec VPN implementation report, page 41" loading="lazy">
+    <img src="images/projects/vpn-page-42.jpg" alt="IPsec VPN implementation report, page 42" loading="lazy">
+    <img src="images/projects/vpn-page-43.jpg" alt="IPsec VPN implementation report, page 43" loading="lazy">
+    <img src="images/projects/vpn-page-44.jpg" alt="IPsec VPN implementation report, page 44" loading="lazy">
+    <img src="images/projects/vpn-page-45.jpg" alt="IPsec VPN implementation report, page 45" loading="lazy">
+    <img src="images/projects/vpn-page-46.jpg" alt="IPsec VPN implementation report, page 46" loading="lazy">
+    <img src="images/projects/vpn-page-47.jpg" alt="IPsec VPN implementation report, page 47" loading="lazy">
+    <img src="images/projects/vpn-page-48.jpg" alt="IPsec VPN implementation report, page 48" loading="lazy">
+  </div>
+</dialog>
+<dialog id="voip-media" class="resume-dialog" aria-label="Multi-Branch VoIP Network media">
+  <div class="resume-bar"><strong>VoIP network: topologies and project PDF</strong><span><a href="projects/Multi-Branch-VoIP-Network-Report.pdf" download>Download PDF</a><button type="button" data-dialog-close>Close</button></span></div>
+  <div class="resume-pages">
+    <p class="media-label">Physical topology</p>
+    <img src="images/projects/voip-physical.jpg" alt="Physical topology with interfaces, VLANs and subnets" loading="lazy" style="max-width:1000px">
+    <p class="media-label">Voice topology and dial plan</p>
+    <img src="images/projects/voip-voice.jpg" alt="Voice topology: SIP trunk mesh between three FreePBX servers and Cisco CME, with the dial plan" loading="lazy" style="max-width:1000px">
+    <p class="media-label">Branch virtual environments</p>
+    <img src="images/projects/voip-virtual.jpg" alt="FreePBX and Linphone virtual machines on each branch host" loading="lazy" style="max-width:1000px">
+    <p class="media-label">Voicemail capture, decoded from Wireshark</p>
+    <img src="images/projects/voip-waveform.jpg" alt="Waveform of the decoded voicemail playback stream" loading="lazy" style="max-width:1000px">
+    <p class="media-label">Project document</p>
+    <img src="images/projects/voip-page-01.jpg" alt="VoIP implementation report, page 1" loading="lazy">
+    <img src="images/projects/voip-page-02.jpg" alt="VoIP implementation report, page 2" loading="lazy">
+    <img src="images/projects/voip-page-03.jpg" alt="VoIP implementation report, page 3" loading="lazy">
+    <img src="images/projects/voip-page-04.jpg" alt="VoIP implementation report, page 4" loading="lazy">
+    <img src="images/projects/voip-page-05.jpg" alt="VoIP implementation report, page 5" loading="lazy">
+    <img src="images/projects/voip-page-06.jpg" alt="VoIP implementation report, page 6" loading="lazy">
+    <img src="images/projects/voip-page-07.jpg" alt="VoIP implementation report, page 7" loading="lazy">
+    <img src="images/projects/voip-page-08.jpg" alt="VoIP implementation report, page 8" loading="lazy">
+    <img src="images/projects/voip-page-09.jpg" alt="VoIP implementation report, page 9" loading="lazy">
+    <img src="images/projects/voip-page-10.jpg" alt="VoIP implementation report, page 10" loading="lazy">
+    <img src="images/projects/voip-page-11.jpg" alt="VoIP implementation report, page 11" loading="lazy">
+    <img src="images/projects/voip-page-12.jpg" alt="VoIP implementation report, page 12" loading="lazy">
+    <img src="images/projects/voip-page-13.jpg" alt="VoIP implementation report, page 13" loading="lazy">
+    <img src="images/projects/voip-page-14.jpg" alt="VoIP implementation report, page 14" loading="lazy">
+    <img src="images/projects/voip-page-15.jpg" alt="VoIP implementation report, page 15" loading="lazy">
+    <img src="images/projects/voip-page-16.jpg" alt="VoIP implementation report, page 16" loading="lazy">
+    <img src="images/projects/voip-page-17.jpg" alt="VoIP implementation report, page 17" loading="lazy">
+    <img src="images/projects/voip-page-18.jpg" alt="VoIP implementation report, page 18" loading="lazy">
+    <img src="images/projects/voip-page-19.jpg" alt="VoIP implementation report, page 19" loading="lazy">
+    <img src="images/projects/voip-page-20.jpg" alt="VoIP implementation report, page 20" loading="lazy">
+    <img src="images/projects/voip-page-21.jpg" alt="VoIP implementation report, page 21" loading="lazy">
+    <img src="images/projects/voip-page-22.jpg" alt="VoIP implementation report, page 22" loading="lazy">
+    <img src="images/projects/voip-page-23.jpg" alt="VoIP implementation report, page 23" loading="lazy">
+    <img src="images/projects/voip-page-24.jpg" alt="VoIP implementation report, page 24" loading="lazy">
+    <img src="images/projects/voip-page-25.jpg" alt="VoIP implementation report, page 25" loading="lazy">
+    <img src="images/projects/voip-page-26.jpg" alt="VoIP implementation report, page 26" loading="lazy">
+    <img src="images/projects/voip-page-27.jpg" alt="VoIP implementation report, page 27" loading="lazy">
+    <img src="images/projects/voip-page-28.jpg" alt="VoIP implementation report, page 28" loading="lazy">
+    <img src="images/projects/voip-page-29.jpg" alt="VoIP implementation report, page 29" loading="lazy">
+    <img src="images/projects/voip-page-30.jpg" alt="VoIP implementation report, page 30" loading="lazy">
+    <img src="images/projects/voip-page-31.jpg" alt="VoIP implementation report, page 31" loading="lazy">
+    <img src="images/projects/voip-page-32.jpg" alt="VoIP implementation report, page 32" loading="lazy">
+    <img src="images/projects/voip-page-33.jpg" alt="VoIP implementation report, page 33" loading="lazy">
+    <img src="images/projects/voip-page-34.jpg" alt="VoIP implementation report, page 34" loading="lazy">
+    <img src="images/projects/voip-page-35.jpg" alt="VoIP implementation report, page 35" loading="lazy">
+    <img src="images/projects/voip-page-36.jpg" alt="VoIP implementation report, page 36" loading="lazy">
+    <img src="images/projects/voip-page-37.jpg" alt="VoIP implementation report, page 37" loading="lazy">
+    <img src="images/projects/voip-page-38.jpg" alt="VoIP implementation report, page 38" loading="lazy">
+    <img src="images/projects/voip-page-39.jpg" alt="VoIP implementation report, page 39" loading="lazy">
+    <img src="images/projects/voip-page-40.jpg" alt="VoIP implementation report, page 40" loading="lazy">
+    <img src="images/projects/voip-page-41.jpg" alt="VoIP implementation report, page 41" loading="lazy">
+    <img src="images/projects/voip-page-42.jpg" alt="VoIP implementation report, page 42" loading="lazy">
+    <img src="images/projects/voip-page-43.jpg" alt="VoIP implementation report, page 43" loading="lazy">
+    <img src="images/projects/voip-page-44.jpg" alt="VoIP implementation report, page 44" loading="lazy">
+    <img src="images/projects/voip-page-45.jpg" alt="VoIP implementation report, page 45" loading="lazy">
+    <img src="images/projects/voip-page-46.jpg" alt="VoIP implementation report, page 46" loading="lazy">
+    <img src="images/projects/voip-page-47.jpg" alt="VoIP implementation report, page 47" loading="lazy">
+    <img src="images/projects/voip-page-48.jpg" alt="VoIP implementation report, page 48" loading="lazy">
+    <img src="images/projects/voip-page-49.jpg" alt="VoIP implementation report, page 49" loading="lazy">
+    <img src="images/projects/voip-page-50.jpg" alt="VoIP implementation report, page 50" loading="lazy">
+    <img src="images/projects/voip-page-51.jpg" alt="VoIP implementation report, page 51" loading="lazy">
+    <img src="images/projects/voip-page-52.jpg" alt="VoIP implementation report, page 52" loading="lazy">
+    <img src="images/projects/voip-page-53.jpg" alt="VoIP implementation report, page 53" loading="lazy">
+    <img src="images/projects/voip-page-54.jpg" alt="VoIP implementation report, page 54" loading="lazy">
+    <img src="images/projects/voip-page-55.jpg" alt="VoIP implementation report, page 55" loading="lazy">
+    <img src="images/projects/voip-page-56.jpg" alt="VoIP implementation report, page 56" loading="lazy">
+    <img src="images/projects/voip-page-57.jpg" alt="VoIP implementation report, page 57" loading="lazy">
+    <img src="images/projects/voip-page-58.jpg" alt="VoIP implementation report, page 58" loading="lazy">
+  </div>
+</dialog>
+<dialog id="vpn-topology" class="resume-dialog" aria-label="Network topology">
+  <div class="resume-bar"><strong>Network topology</strong><span><button type="button" data-dialog-close>Close</button></span></div>
+  <div class="resume-pages">
+    <img src="images/projects/vpn-topology.jpg" alt="Network topology of the secure site-to-site IPsec VPN" loading="lazy" style="max-width:1000px">
+  </div>
+</dialog>
+<dialog id="voip-topology" class="resume-dialog" aria-label="Network topology">
+  <div class="resume-bar"><strong>Network topology</strong><span><button type="button" data-dialog-close>Close</button></span></div>
+  <div class="resume-pages">
+    <img src="images/projects/voip-physical.jpg" alt="Physical topology of the multi-branch VoIP network" loading="lazy" style="max-width:1000px">
+    <img src="images/projects/voip-voice.jpg" alt="Voice topology and dial plan" loading="lazy" style="max-width:1000px">
+  </div>
+</dialog>
 <dialog id="adx-details" class="resume-dialog" aria-label="Multi-Site Active Directory and Exchange Server 2019 Deployment details">
   <div class="resume-bar"><strong>Project details</strong><span><button type="button" data-dialog-close>Close</button></span></div>
   <div class="detail">

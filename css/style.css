@@ -244,3 +244,18 @@ h3 { font-size: 1.15rem; }
   background: var(--navy); color: #fff; font-weight: 800; font-size: .82rem; padding: 7px 16px; border-radius: 999px; box-shadow: 0 4px 0 #050d22; white-space: nowrap; }
 .p-media:hover .zoom, .p-media:focus-visible .zoom { opacity: 1; transform: translate(-50%, 0); }
 @media (hover: none) { .p-media .zoom { opacity: 1; transform: translate(-50%, 0); } }
+
+/* Cards 4 and 5 on the projects page rise in after the first three */
+.p-card:nth-child(4) { animation-delay: .36s; }
+.p-card:nth-child(5) { animation-delay: .48s; }
+
+/* Contact form */
+.contact-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 48px; align-items: start; }
+#contact-form label { display: block; font-weight: 700; margin: 16px 0 6px; color: var(--navy); }
+#contact-form input, #contact-form textarea { width: 100%; font: inherit; padding: 12px 14px; border: 1px solid #cfd8ee; border-radius: 12px; background: #fff; }
+#contact-form input:focus, #contact-form textarea:focus { outline: 3px solid var(--grass); outline-offset: 1px; }
+#contact-form .btn { margin-top: 12px; }
+.hp { position: absolute; left: -9999px; }
+.notice { padding: 12px 16px; border-radius: 12px; background: var(--leaf); border: 1px solid #a9cf8c; color: #1f4a0f; font-weight: 700; }
+.field-error { color: #a32020; font-weight: 700; min-height: 1.2em; margin: 8px 0 0; }
+@media (max-width: 860px) { .contact-grid { grid-template-columns: 1fr; } }

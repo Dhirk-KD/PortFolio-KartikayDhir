@@ -73,3 +73,36 @@ if (canTilt) {
     el.addEventListener('mouseleave', () => { el.style.transform = ''; });
   });
 }
+
+/* ---------- 5. Contact form: checks the fields, then sends to Formspree without leaving the page ---------- */
+const form = document.getElementById('contact-form');
+if (form) {
+  const status = document.getElementById('form-status');
+  const error  = document.getElementById('form-error');
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    error.textContent = '';
+    const f = form.elements;
+    const name = f['name'].value.trim(), email = f['email'].value.trim(), message = f['message'].value.trim();
+    if (!name || !email || !message) { error.textContent = 'Please fill in your name, email and message.'; return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { error.textContent = 'Please enter a valid email address.'; return; }
+    if (form.action.includes('YOUR_FORM_ID')) { error.textContent = 'The form is not connected yet. Please email me directly.'; return; }
+    const btn = form.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    try {
+      const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error();
+      form.reset();
+      status.hidden = false;
+      status.textContent = 'Thanks! Your message was sent. I will get back to you soon.';
+    } catch {
+      error.textContent = 'Sorry, the message could not be sent. Please email me directly.';
+    } finally {
+      btn.disabled = false;
+    }
+  });
+}
+
+/* ---------- 6. Footer year ---------- */
+const year = document.getElementById('year');
+if (year) year.textContent = new Date().getFullYear();
