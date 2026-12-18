@@ -62,16 +62,16 @@
       </section>
       <section id="see-it-work">
         <h2>See it work</h2>
-        <p>Click a device to see its addresses and role, then send a packet to watch how the firewalls handle it.</p>
-        <div class="sim" data-sim>
+        <p>Click any device, then click a second one. A ping goes from the first to the second, and if the second one hosts a web page it tries opening that too. Every result follows the firewall rules, NAT and routing from the real build, and says whether it was tested in the lab.</p>
+        <div class="sim" data-sim="vpn">
           <div class="sim-grid">
             <div>
               <div class="topo">
-                <svg viewBox="0 0 900 380" role="img" aria-label="Interactive topology of the two-site VPN. Use the devices and buttons to explore it.">
-                  <rect class="zone zone-in" x="20" y="150" width="140" height="110" rx="12"/><text class="zone-label zl-in" x="30" y="168">HO INSIDE</text>
-                  <rect class="zone zone-dmz" x="170" y="270" width="130" height="100" rx="12"/><text class="zone-label zl-dmz" x="180" y="288">HO DMZ</text>
-                  <rect class="zone zone-in" x="740" y="150" width="140" height="110" rx="12"/><text class="zone-label zl-in" x="750" y="168">BO INSIDE</text>
-                  <rect class="zone zone-dmz" x="600" y="270" width="130" height="100" rx="12"/><text class="zone-label zl-dmz" x="610" y="288">BO DMZ</text>
+                <svg viewBox="0 0 900 380" role="img" aria-label="Topology of the two-site VPN. Click one device to send from it and another to send to it.">
+                  <rect class="zone zone-in" x="20" y="150" width="140" height="110" rx="12"/><text class="zone-label zl-in" x="30" y="252">HO INSIDE</text>
+                  <rect class="zone zone-dmz" x="170" y="270" width="130" height="100" rx="12"/><text class="zone-label zl-dmz" x="180" y="363">HO DMZ</text>
+                  <rect class="zone zone-in" x="740" y="150" width="140" height="110" rx="12"/><text class="zone-label zl-in" x="750" y="252">BO INSIDE</text>
+                  <rect class="zone zone-dmz" x="600" y="270" width="130" height="100" rx="12"/><text class="zone-label zl-dmz" x="610" y="363">BO DMZ</text>
                   <path class="wire" d="M150 210 H180 M235 235 V300 M235 185 L410 80 M490 80 L665 185 M720 210 H750 M665 235 V300"/>
                   <path class="tunnel" d="M290 210 H610"/>
                   <text class="tunnel-label" x="450" y="200" text-anchor="middle">IKEv2 IPsec tunnel · AES-256</text>
@@ -82,19 +82,17 @@
                   <g class="node" tabindex="0" role="button" data-id="boftd" transform="translate(610,185)"><rect width="110" height="50" rx="10"/><text x="55" y="22" text-anchor="middle">BO-FTD</text><text class="sub" x="55" y="38" text-anchor="middle">Firepower 1010</text></g>
                   <g class="node" tabindex="0" role="button" data-id="bopc" transform="translate(750,185)"><rect width="120" height="50" rx="10"/><text x="60" y="22" text-anchor="middle">Inside PC</text><text class="sub" x="60" y="38" text-anchor="middle">192.168.96.10</text></g>
                   <g class="node" tabindex="0" role="button" data-id="bodmz" transform="translate(610,300)"><rect width="110" height="50" rx="10"/><text x="55" y="22" text-anchor="middle">DMZ Web</text><text class="sub" x="55" y="38" text-anchor="middle">172.16.96.10</text></g>
+                  <g class="sim-tag sim-tag-from" style="display:none"><rect x="-26" y="-11" width="52" height="20" rx="10"/><text y="4" text-anchor="middle">FROM</text></g>
+                  <g class="sim-tag sim-tag-to" style="display:none"><rect x="-20" y="-11" width="40" height="20" rx="10"/><text y="4" text-anchor="middle">TO</text></g>
                   <g class="sim-packet" style="display:none"><circle r="11"/><text y="4" text-anchor="middle"></text></g>
-                  <g class="sim-block" style="display:none" transform="translate(235,170)"><circle r="16"/><path d="M-7 -7 L7 7 M7 -7 L-7 7"/></g>
+                  <g class="sim-block" style="display:none"><circle r="16"/><path d="M-7 -7 L7 7 M7 -7 L-7 7"/></g>
                 </svg>
               </div>
-              <div class="sim-controls">
-                <button class="btn btn-green" type="button" data-run="vpn">Send a ping through the VPN</button>
-                <button class="btn btn-block" type="button" data-run="dmz">Try Inside → DMZ</button>
-              </div>
-              <div class="sim-log" aria-live="polite"><div class="info">Click a device, or send a packet.</div></div>
+              <div class="sim-log" aria-live="polite"><div class="info">Click a device to start.</div></div>
             </div>
-            <aside class="sim-side"><h3>Device details</h3><div class="sim-body"><p>Click any box in the diagram to see its role, addresses and the rules that apply to it.</p></div></aside>
+            <aside class="sim-side"><h3>Device details</h3><div class="sim-body"><p>Click any device to see its addresses and the rules that apply to it.</p></div></aside>
           </div>
-          <script type="application/json" class="sim-data">{"devices": {"hopc": ["Head Office Inside PC", [["Address", "192.168.95.10/24"], ["Gateway", "192.168.95.1"], ["Zone", "Inside"], ["Reaches", "Branch Inside via VPN; internet via PAT"]]], "hoftd": ["HO-FTD · Firepower 1010", [["Inside", "192.168.95.1"], ["DMZ", "172.16.95.1"], ["Outside", "201.4.11.2"], ["Policy", "7 rules, default deny"], ["IPS", "Snort on allowed traffic"]]], "hodmz": ["Head Office DMZ web server", [["Address", "172.16.95.10"], ["Public (static NAT)", "201.4.11.5"], ["Allowed in", "HTTP / HTTPS only"], ["To Inside", "Blocked"]]], "isp": ["ISP router (simulated)", [["Platform", "Cisco IOS"], ["To HO", "201.4.11.1"], ["To BO", "202.4.4.1"], ["Sees", "Only encrypted traffic between the sites"]]], "boftd": ["BO-FTD · Firepower 1010", [["Inside", "192.168.96.1"], ["DMZ", "172.16.96.1"], ["Outside", "202.4.4.2"], ["VPN peer", "HO-FTD, IKEv2"]]], "bopc": ["Branch Office Inside PC", [["Address", "192.168.96.10/24"], ["Gateway", "192.168.96.1"], ["Zone", "Inside"]]], "bodmz": ["Branch Office DMZ web server", [["Address", "172.16.96.10"], ["Public (static NAT)", "202.4.4.5"], ["Allowed in", "HTTP / HTTPS only"]]]}, "scenarios": {"vpn": [{"say": ["info", "> ping 192.168.96.10 from 192.168.95.10"]}, {"packet": "plain"}, {"move": [[90, 210], [235, 210]], "ms": 700}, {"say": ["ok", "HO-FTD: NAT exemption matched; rule Permit-VPN-Out allows it"]}, {"packet": "lock"}, {"say": ["ok", "HO-FTD: encrypted with AES-256 and sent into the tunnel"]}, {"move": [[235, 210], [665, 210]], "ms": 1400}, {"say": ["ok", "BO-FTD: decrypted; rule Permit-VPN-In allows it"]}, {"packet": "plain"}, {"move": [[665, 210], [810, 210]], "ms": 700}, {"say": ["ok", "Reply from 192.168.96.10 · 0% loss"]}, {"wait": 700}, {"packet": "hide"}], "dmz": [{"say": ["info", "> ping 172.16.95.10 from 192.168.95.10"]}, {"packet": "plain"}, {"move": [[90, 210], [220, 210]], "ms": 700}, {"packet": "hide"}, {"block": true}, {"say": ["bad", "HO-FTD: no rule allows Inside → DMZ, so the default deny applies"]}, {"say": ["bad", "Connection blocked and logged · Request timed out"]}]}}</script>
+          <script type="application/json" class="sim-data">{"devices": {"hopc": ["Head Office Inside PC", [["Address", "192.168.95.10/24"], ["Gateway", "192.168.95.1"], ["Zone", "Inside"], ["Reaches", "Branch Inside over the VPN; internet through PAT"]]], "hoftd": ["HO-FTD · Firepower 1010", [["Inside", "192.168.95.1"], ["DMZ", "172.16.95.1"], ["Outside", "201.4.11.2"], ["Policy", "7 rules, then block + log"], ["IPS", "Snort on allowed traffic"]]], "hodmz": ["Head Office DMZ web server", [["Address", "172.16.95.10"], ["Public (static NAT)", "201.4.11.5"], ["Allowed in", "HTTP / HTTPS only"], ["Allowed out", "HTTP / HTTPS only"], ["To Inside", "Blocked"]]], "isp": ["ISP router (Group4-ISP)", [["Platform", "Cisco 2901, IOS 15.4"], ["To HO", "Gi0/0 · 201.4.11.1"], ["To BO", "Gi0/1 · 202.4.4.1"], ["Routes", "Only its two connected networks"], ["Web server", "On (asks for a sign-in)"]]], "boftd": ["BO-FTD · Firepower 1010", [["Inside", "192.168.96.1"], ["DMZ", "172.16.96.1"], ["Outside", "202.4.4.2"], ["VPN peer", "HO-FTD (201.4.11.2), IKEv2"]]], "bopc": ["Branch Office Inside PC", [["Address", "192.168.96.10/24"], ["Gateway", "192.168.96.1"], ["Zone", "Inside"], ["Reaches", "Head Office Inside over the VPN; internet through PAT"]]], "bodmz": ["Branch Office DMZ web server", [["Address", "172.16.96.10"], ["Public (static NAT)", "202.4.4.5"], ["Allowed in", "HTTP / HTTPS only"], ["Allowed out", "HTTP / HTTPS only"], ["To Inside", "Blocked"]]]}}</script>
         </div>
       </section>
       <section id="config">

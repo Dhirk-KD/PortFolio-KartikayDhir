@@ -356,6 +356,7 @@ html.dark .theme-btn .i-moon { display: none; }
 .zoom-stage:not(.zoomed) img { max-height: calc(92vh - 100px); width: auto; max-width: 100%; }
 
 .sim-grid { display: grid; grid-template-columns: 1fr 280px; gap: 20px; align-items: start; }
+.sim-grid > * { min-width: 0; }
 .topo { background: #fff; border: 1px solid #cfd8ee; border-radius: 14px; padding: 8px; }
 .topo svg { display: block; width: 100%; height: auto; }
 .node { cursor: pointer; }
@@ -378,11 +379,15 @@ html.dark .theme-btn .i-moon { display: none; }
 .sim-packet text { font: 800 10px system-ui, sans-serif; fill: var(--navy); }
 .sim-block circle { fill: #fff; stroke: #c0392b; stroke-width: 3; }
 .sim-block path { stroke: #c0392b; stroke-width: 4; stroke-linecap: round; }
-.sim-controls { display: flex; gap: 12px; flex-wrap: wrap; margin: 16px 0 12px; }
-.sim-controls .btn { padding: 10px 20px; font-size: .92rem; }
-.btn-block { background: #fff; color: #8a1c1c; border-color: #e3a3a3; box-shadow: 0 5px 0 #e3a3a3; }
-.btn-block:hover { box-shadow: 0 2px 0 #e3a3a3; }
-.sim-log { background: #0d1b3d; color: #cfe0ff; border-radius: 12px; padding: 12px 16px; font: .86rem/1.5 ui-monospace, Menlo, Consolas, monospace; min-height: 104px; }
+.sim-log { background: #0d1b3d; color: #cfe0ff; border-radius: 12px; padding: 12px 16px; font: .86rem/1.5 ui-monospace, Menlo, Consolas, monospace; min-height: 150px; max-height: 340px; overflow-y: auto; }
+.sim-log div { padding: 1px 0; }
+.sim-log .evidence { margin-top: 8px; padding-top: 8px; border-top: 1px solid #23407f; color: #f6dc8f; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: .82rem; font-weight: 700; }
+.node.from rect { stroke: var(--blue); stroke-width: 3; fill: #e6ecfb; }
+.node.to rect { stroke: var(--grass); stroke-width: 3; fill: var(--leaf); }
+.sim-tag rect { fill: var(--blue); }
+.sim-tag-to rect { fill: #4c8c27; }
+.sim.busy .node { cursor: progress; }
+.sim-tag text { font: 800 10px 'Plus Jakarta Sans', system-ui, sans-serif; fill: #fff; letter-spacing: .06em; }
 .sim-log .ok { color: #9be36a; } .sim-log .bad { color: #ff9c9c; } .sim-log .info { color: #9fb0da; }
 .sim-side { border: 1px solid #cfd8ee; border-radius: 14px; overflow: hidden; background: #fff; }
 .sim-side h3 { margin: 0; padding: 12px 16px; background: var(--navy); color: #fff; font-size: 1rem; }
@@ -391,7 +396,7 @@ html.dark .theme-btn .i-moon { display: none; }
 .sim-body dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; }
 .sim-body dt { color: var(--muted); font-weight: 700; }
 .sim-body dd { margin: 0; font-weight: 700; }
-@media (max-width: 900px) { .sim-grid { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .sim-grid { grid-template-columns: 1fr; } .topo { overflow-x: auto; } .topo svg { min-width: 640px; } }
 @media (prefers-reduced-motion: reduce) { .tunnel { animation: none; } .theme-btn { transition: none; } }
 
 /* ---------- 15. Dark mode (html.dark is set by the switch in the menu) ---------- */
@@ -443,5 +448,8 @@ html.dark .node text { fill: #e3e9f8; }
 html.dark .wire { stroke: #3a5294; }
 html.dark .tunnel-label, html.dark .zl-in { fill: #9be36a; }
 html.dark .zl-dmz { fill: #f0b866; }
-html.dark .btn-block { background: transparent; color: #ff9c9c; border-color: #8a3a3a; box-shadow: 0 5px 0 #5a2222; }
 html.dark .zoom-tools button { background: #2a4a8f; }
+html.dark .node.from rect { fill: #1b2a5c; stroke: #9db8ff; }
+html.dark .node.to rect { fill: #16301f; stroke: var(--grass); }
+html.dark .sim-tag rect { fill: #4d6fd1; }
+html.dark .sim-log { background: #070f26; border: 1px solid #26386b; }

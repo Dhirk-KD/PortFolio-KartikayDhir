@@ -210,55 +210,197 @@ if (zoomImgs.length) {
 }
 
 /* ---------- 10. Interactive topology (VPN case study) ----------
-   The devices and the packet routes live in the <script type="application/json" class="sim-data"> block on the page. */
-document.querySelectorAll('[data-sim]').forEach((sim) => {
+   Pick any two devices and send a ping or open a web page. plan() decides what happens using the real build:
+   access rules (first match wins, then block + log), NAT (exemption, PAT, static) and the ISP's routing
+   (it only knows its two connected networks). Each result says whether it was tested in the lab. */
+const VPN_NET = {
+  HO: { name: 'Head Office', fw: 'hoftd', fwName: 'HO-FTD', pc: 'hopc', dmz: 'hodmz', inside: '192.168.95.10', insideNet: '192.168.95.0/24',
+        gwIn: '192.168.95.1', dmzIp: '172.16.95.10', gwDmz: '172.16.95.1', pub: '201.4.11.5', out: '201.4.11.2', isp: '201.4.11.1', t: 'T02' },
+  BO: { name: 'Branch Office', fw: 'boftd', fwName: 'BO-FTD', pc: 'bopc', dmz: 'bodmz', inside: '192.168.96.10', insideNet: '192.168.96.0/24',
+        gwIn: '192.168.96.1', dmzIp: '172.16.96.10', gwDmz: '172.16.96.1', pub: '202.4.4.5', out: '202.4.4.2', isp: '202.4.4.1', t: 'T03' }
+};
+const VPN_ROLE = { hopc: ['HO', 'pc'], hodmz: ['HO', 'dmz'], hoftd: ['HO', 'fw'], bopc: ['BO', 'pc'], bodmz: ['BO', 'dmz'], boftd: ['BO', 'fw'], isp: [null, 'isp'] };
+const VPN_POS = { hopc: [90, 210], hoftd: [235, 210], hodmz: [235, 325], isp: [450, 80], boftd: [665, 210], bopc: [810, 210], bodmz: [665, 325] };
+const LAB = (t) => 'Tested in the lab' + (t ? ` (${t})` : '');
+const RULESET = 'Follows from the rule set (not tested in the lab)';
+
+function vpnPlan(src, dst, proto) {
+  const [ss, sr] = VPN_ROLE[src], [ds, dr] = VPN_ROLE[dst];
+  const S = ss && VPN_NET[ss], D = ds && VPN_NET[ds], web = proto === 'web';
+  const hops = [];                                   // [node, log class, message, packet look]
+  const hop = (node, cls, msg, look) => hops.push([node, cls, msg, look]);
+  const res = (ok, verdict, evidence, blockAt) => ({ hops, ok, verdict, evidence, blockAt, from, target });
+  const remote = ds && ss && ds !== ss;
+  // source address and target address as the sender would type them
+  const from = sr === 'pc' ? S.inside : sr === 'dmz' ? S.dmzIp : (D ? D.isp : '');
+  let target =
+    dr === 'pc' ? D.inside :
+    dr === 'dmz' ? (ss === ds ? D.dmzIp : D.pub) :          // other sites reach a web server by its public address
+    dr === 'isp' ? S.isp :
+    dr === 'fw' ? (ss === ds ? (sr === 'dmz' ? D.gwDmz : D.gwIn) : D.out) : '';
+  const svc = web ? 'HTTP' : 'ICMP';
+
+  /* ----- From the ISP router (the internet) ----- */
+  if (sr === 'isp') {
+    if (dr === 'pc') return res(false, `ISP router: no route to ${D.insideNet}. Inside networks are private and hidden behind PAT, so nobody on the internet can start a connection to them (U.U.U.U).`, RULESET, 'isp');
+    if (dr === 'fw') { hop(D.fw, 'ok', `${D.fwName}: answers on its outside interface ${D.out}`); return res(true, `Reply from ${target}`, RULESET); }
+    hop(D.fw, 'ok', `${D.fwName}: static NAT ${D.pub} → ${D.dmzIp}`);
+    if (!web) return res(false, `${D.fwName}: Public-to-DMZ-Web allows only HTTP/HTTPS, so ICMP falls to the default action: blocked and logged`, RULESET, D.fw);
+    hop(D.fw, 'ok', `${D.fwName}: rule Public-to-DMZ-Web allows HTTP, inspected by Snort (Maximum Detection)`);
+    hop(D.dmz, 'ok', `DMZ web server: page sent; its log shows the visitor as ${from}`);
+    return res(true, `Page loaded from ${target}`, RULESET);
+  }
+
+  /* ----- From an Inside PC ----- */
+  if (sr === 'pc') {
+    if (dr === 'fw' && ds === ss) { hop(S.fw, 'ok', `${S.fwName}: answers on its inside interface ${S.gwIn} (the PC's default gateway)`); return res(true, `Reply from ${target}`, RULESET); }
+    if (dr === 'dmz' && ds === ss) return res(false, `${S.fwName}: rule Block-Inside-to-DMZ matches, so the ${svc} traffic is blocked and logged`, LAB('T07'), S.fw);
+    if (dr === 'pc') {                                    // the other site's Inside PC: through the VPN
+      hop(S.fw, 'ok', `${S.fwName}: NAT-Exempt-VPN matches (address not translated); rule Permit-VPN-Out allows it`, 'plain');
+      hop(S.fw, 'ok', `${S.fwName}: encrypted with ESP AES-256 and sent to peer ${D.out}. The ISP sees only encrypted traffic.`, 'lock');
+      hop(D.fw, 'ok', `${D.fwName}: decrypted; rule Permit-VPN-In allows it, inspected by Snort`, 'tunnel');
+      hop(D.pc, 'ok', `${D.name} Inside PC: echo reply sent back through the tunnel`, 'plain');
+      return res(true, `Reply from ${target} · one hop across the tunnel (tracert shows a single hop)`, LAB(S.t));
+    }
+    // everything else leaves through the internet
+    hop(S.fw, 'ok', `${S.fwName}: rule Inside-to-Internet allows it; PAT changes the source to ${S.out}`);
+    if (dr === 'isp') {
+      hop('isp', 'ok', web ? `ISP router: its web server answers and asks for a sign-in (401)` : `ISP router: echo reply to ${S.out}; ${S.fwName} translates it back to ${from}`);
+      return res(true, web ? `Connected to ${target}; the router asks for a sign-in` : `Reply from ${target}`, web ? RULESET : LAB('T08'));
+    }
+    hop('isp', 'ok', `ISP router: ${target} is on its directly connected network, so it forwards it to ${D.fwName}`);
+    if (dr === 'fw') { hop(D.fw, 'ok', `${D.fwName}: answers on its outside interface ${D.out}`); return res(true, `Reply from ${target}`, RULESET); }
+    // the other site's DMZ web server, by its public address
+    hop(D.fw, 'ok', `${D.fwName}: static NAT ${D.pub} → ${D.dmzIp}`);
+    if (!web) return res(false, `${D.fwName}: Public-to-DMZ-Web allows only HTTP/HTTPS, so the ping falls to the default action: blocked and logged`, RULESET, D.fw);
+    hop(D.fw, 'ok', `${D.fwName}: rule Public-to-DMZ-Web allows HTTP, inspected by Snort (Maximum Detection)`);
+    hop(D.dmz, 'ok', `${D.name} DMZ web server: page sent; its log shows the visitor as ${S.out}, the ${S.name} PAT address`);
+    return res(true, `Page loaded from http://${target}`, LAB('T04'));
+  }
+
+  /* ----- From a DMZ web server ----- */
+  if (dr === 'fw' && ds === ss) { hop(S.fw, 'ok', `${S.fwName}: answers on its DMZ interface ${S.gwDmz} (the server's default gateway)`); return res(true, `Reply from ${target}`, LAB()); }
+  if (dr === 'pc' && ds === ss) return res(false, `${S.fwName}: rule Block-DMZ-to-Inside matches, so the traffic is blocked and logged`, LAB('T09'), S.fw);
+  if (!web) {
+    const why = dr === 'pc'
+      ? `${S.fwName}: ${target} isn't in the VPN for DMZ traffic and no rule allows ICMP out of the DMZ, so the default action blocks and logs it`
+      : `${S.fwName}: DMZ-to-Internet-Web allows only HTTP/HTTPS out, so the ping falls to the default action: blocked and logged`;
+    return res(false, why, dr === 'isp' || dr === 'pc' ? LAB('T09') : RULESET, S.fw);
+  }
+  // web from a DMZ server: to the ISP or to the other site's web server
+  hop(S.fw, 'ok', `${S.fwName}: rule DMZ-to-Internet-Web allows HTTP; static NAT changes the source to ${S.pub}`);
+  if (dr === 'isp') { hop('isp', 'ok', 'ISP router: its web server answers and asks for a sign-in (401)'); return res(true, `Connected to ${target}; the router asks for a sign-in`, LAB('T09')); }
+  hop('isp', 'ok', `ISP router: forwards it to ${D.fwName}`);
+  hop(D.fw, 'ok', `${D.fwName}: static NAT ${D.pub} → ${D.dmzIp}; rule Public-to-DMZ-Web allows HTTP`);
+  hop(D.dmz, 'ok', `${D.name} DMZ web server: page sent; its log shows the visitor as ${S.pub}`);
+  return res(true, `Page loaded from http://${target}`, RULESET);
+}
+
+document.querySelectorAll('[data-sim="vpn"]').forEach((sim) => {
   const data = JSON.parse(sim.querySelector('.sim-data').textContent);
-  const title = sim.querySelector('.sim-side h3'), body = sim.querySelector('.sim-body'), log = sim.querySelector('.sim-log');
-  const pkt = sim.querySelector('.sim-packet'), label = pkt.querySelector('text'), block = sim.querySelector('.sim-block');
+  const $ = (q) => sim.querySelector(q);
+  const title = $('.sim-side h3'), body = $('.sim-body'), log = $('.sim-log');
+  const pkt = $('.sim-packet'), label = pkt.querySelector('text'), block = $('.sim-block');
+  const tagFrom = $('.sim-tag-from'), tagTo = $('.sim-tag-to');
   const nodes = sim.querySelectorAll('.node');
+  const SENDERS = ['hopc', 'hodmz', 'isp', 'bodmz', 'bopc'];   // firewalls only receive in this demo
+  const HAS_WEB = ['hodmz', 'bodmz', 'isp'];
+  let from = null, busy = false;
+
+  const at = (g, x, y) => g.setAttribute('transform', `translate(${x},${y})`);
+  const say = (cls, msg) => { const d = document.createElement('div'); d.className = cls; d.textContent = msg; log.appendChild(d); log.scrollTop = log.scrollHeight; };
+  const wait = (ms) => new Promise((r) => setTimeout(r, calm ? 0 : ms));
+  const look = (l) => { pkt.classList.toggle('locked', l === 'lock'); label.textContent = l === 'lock' ? '🔒' : l === 'reply' ? '↩' : 'IP'; };
+  const move = (a, b, ms) => new Promise((done) => {
+    if (calm) { at(pkt, b[0], b[1]); return done(); }
+    const t0 = performance.now();
+    (function step(t) {
+      const f = Math.min(1, (t - t0) / ms);
+      at(pkt, a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f);
+      f < 1 ? requestAnimationFrame(step) : done();
+    })(t0);
+  });
+  function details(id) {
+    const [name, rows] = data.devices[id];
+    title.textContent = name;
+    body.innerHTML = '<dl>' + rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('') + '</dl>';
+  }
+  function mark(fromId, toId) {
+    nodes.forEach((n) => { n.classList.toggle('from', n.dataset.id === fromId); n.classList.toggle('to', n.dataset.id === toId); });
+    const put = (tag, id) => { if (!id) { tag.style.display = 'none'; return; } const p = VPN_POS[id]; at(tag, p[0], p[1] - 36); tag.style.display = ''; };
+    put(tagFrom, fromId); put(tagTo, toId);
+  }
+
+  // one test (ping or web) with its animation and log lines
+  async function test(src, dst, proto) {
+    const p = vpnPlan(src, dst, proto);
+    block.style.display = 'none';
+    say('info', `> ${proto === 'web' ? 'open http://' + p.target : 'ping ' + p.target}   (from ${p.from})`);
+    let here = VPN_POS[src];
+    const visited = [here];
+    pkt.style.display = ''; look('plain'); at(pkt, here[0], here[1]);
+    for (const [node, cls, msg, lk] of p.hops) {
+      const to = VPN_POS[node];
+      if (lk === 'tunnel') look('lock');
+      if (to[0] !== here[0] || to[1] !== here[1]) {
+        await move(here, to, Math.max(450, Math.hypot(to[0] - here[0], to[1] - here[1]) * 2.6));
+        here = to; visited.push(to);
+      }
+      if (lk === 'lock') look('lock');
+      if (lk === 'tunnel' || lk === 'plain') look('plain');
+      say(cls, msg);
+      await wait(350);
+    }
+    if (!p.ok) {
+      const stop = VPN_POS[p.blockAt || src];
+      if (stop[0] !== here[0] || stop[1] !== here[1]) await move(here, stop, 600);
+      pkt.style.display = 'none';
+      at(block, stop[0], stop[1] - 36); block.style.display = '';
+      say('bad', p.verdict);
+      say('bad', '✖ ' + (p.blockAt === 'isp' ? 'Unreachable' : 'Blocked at ' + VPN_NET[VPN_ROLE[p.blockAt][0]].fwName));
+    } else {
+      look('reply');
+      for (let i = visited.length - 2; i >= 0; i--) await move(visited[i + 1], visited[i], 380);
+      pkt.style.display = 'none';
+      say('ok', '✔ ' + p.verdict);
+    }
+    say('evidence', p.evidence);
+  }
+
+  async function run(src, dst) {
+    busy = true; sim.classList.add('busy');
+    log.innerHTML = '';
+    await test(src, dst, 'ping');
+    if (HAS_WEB.includes(dst)) {
+      await wait(900);
+      say('info', ' ');
+      say('info', 'Now opening its web page:');
+      await test(src, dst, 'web');
+    }
+    say('info', ' ');
+    say('info', 'Click two more devices to try another path.');
+    busy = false; sim.classList.remove('busy');
+    from = null;
+  }
 
   nodes.forEach((n) => {
     const pick = () => {
-      nodes.forEach((x) => x.classList.remove('sel'));
-      n.classList.add('sel');
-      const [name, rows] = data.devices[n.dataset.id];
-      title.textContent = name;
-      body.innerHTML = '<dl>' + rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('') + '</dl>';
+      const id = n.dataset.id;
+      details(id);
+      if (busy) return;
+      if (!from) {
+        if (!SENDERS.includes(id)) { log.innerHTML = '<div class="info">A firewall can be the second click, but start from a PC, a web server or the ISP router.</div>'; return; }
+        from = id; mark(id, null); block.style.display = 'none';
+        log.innerHTML = '<div class="info">Sending from this device. Now click where to send it.</div>';
+      } else if (id === from) {
+        from = null; mark(null, null);
+        log.innerHTML = '<div class="info">Cleared. Click a device to start.</div>';
+      } else {
+        mark(from, id);
+        run(from, id);
+      }
     };
     n.addEventListener('click', pick);
     n.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
   });
-
-  const wait = (ms) => new Promise((r) => setTimeout(r, calm ? 0 : ms));
-  const move = (pts, ms) => new Promise((done) => {
-    const at = (x, y) => pkt.setAttribute('transform', `translate(${x},${y})`);
-    if (calm) { const p = pts[pts.length - 1]; at(p[0], p[1]); return done(); }
-    const lens = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]));
-    const total = lens.reduce((a, b) => a + b, 0), t0 = performance.now();
-    (function step(t) {
-      let d = Math.min(1, (t - t0) / ms) * total, i = 0;
-      while (i < lens.length - 1 && d > lens[i]) { d -= lens[i]; i++; }
-      const f = lens[i] ? d / lens[i] : 1, a = pts[i], b = pts[i + 1];
-      at(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f);
-      (t - t0 < ms) ? requestAnimationFrame(step) : done();
-    })(t0);
-  });
-
-  let busy = false;
-  sim.querySelectorAll('[data-run]').forEach((btn) => btn.addEventListener('click', async () => {
-    if (busy) return;
-    busy = true;
-    log.innerHTML = '';
-    block.style.display = 'none';
-    for (const s of data.scenarios[btn.dataset.run]) {
-      if (s.say) { const d = document.createElement('div'); d.className = s.say[0]; d.textContent = s.say[1]; log.appendChild(d); }
-      if (s.packet === 'hide') pkt.style.display = 'none';
-      if (s.packet === 'plain') { pkt.style.display = ''; pkt.classList.remove('locked'); label.textContent = 'IP'; }
-      if (s.packet === 'lock') { pkt.classList.add('locked'); label.textContent = '🔒'; }
-      if (s.block) block.style.display = '';
-      if (s.move) await move(s.move, s.ms || 800);
-      if (s.wait) await wait(s.wait);
-    }
-    busy = false;
-  }));
 });
