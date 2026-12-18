@@ -1,0 +1,105 @@
+<!-- Case-study page. Built from scripts/casestudies.py; to add a project, copy this file and change the text. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Multi-Branch VoIP Network with FreePBX & Cisco CME | Kartikay Dhir</title>
+  <meta name="description" content="Three FreePBX branch phone systems and a Cisco CME site on one 4-digit dial plan, over a segmented VLAN network with full-mesh SIP trunks.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap">
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="../js/main.js" defer></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="brand" href="../index.html"><span class="brand-mark">KD</span><span class="brand-name">Kartikay Dhir</span></a>
+    <button class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+    <nav id="menu" class="menu">
+      <a href="../index.html">Home</a>
+      <a href="../experience.html">Experience</a>
+      <a href="../projects.html" class="active" aria-current="page">Projects</a>
+      <a href="../contact.html">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="cs-hero">
+  <div class="wrap">
+    <p class="crumbs"><a href="../projects.html">Projects</a> &nbsp;/&nbsp; Networking</p>
+    <span class="academic-badge" title="Academic project: Computer Systems Technology, Durham College"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v6"/></svg>Academic project</span>
+    <h1>Multi-Branch VoIP Network with FreePBX &amp; Cisco CME</h1>
+    <p class="lede">Three branch phone systems and a Cisco CME site joined on one four-digit dial plan, running over a segmented VLAN network with a full mesh of SIP trunks.</p>
+    <dl class="facts"><div><dt>My role</dt><dd>Branch KD Lead</dd></div><div><dt>Team</dt><dd>3 people</dd></div><div><dt>When</dt><dd>Nov – Dec 2026</dd></div><div><dt>Platform</dt><dd>FreePBX 16 · Cisco CME</dd></div></dl>
+  </div>
+</section>
+
+<div class="wrap"><div class="stats"><div class="stat"><b>4 sites</b><span>on one 4-digit dial plan</span></div><div class="stat"><b>0</b><span>voice packets lost in capture</span></div><div class="stat"><b>0.2 ms</b><span>mean jitter (max 1.65 ms)</span></div><div class="stat"><b>9 / 10</b><span>tests passed, 1 open</span></div></div></div>
+
+<section class="section">
+  <div class="wrap cs-layout">
+
+    <aside class="toc">
+      <p>On this page</p>
+      <a href="#overview">Overview</a><a href="#architecture">Architecture</a><a href="#config">Key configuration</a><a href="#testing">Testing</a><a href="#analysis">Packet analysis</a><a href="#lessons">Lessons learned</a><a href="#skills">Skills</a>
+      <a class="btn btn-green" href="Multi-Branch-VoIP-Network-Report.pdf" target="_blank" rel="noopener">Full report (PDF)</a>
+    </aside>
+
+    <div class="cs-body">
+      <section id="overview">
+        <h2>Overview</h2>
+        <div class="three"><div class="card"><h3>The challenge</h3><p>Three branch offices, each with its own phone server, had to call each other and an existing Cisco CME site by dialling four digits, without voice and data sharing one flat network.</p></div><div class="card"><h3>What we built</h3><p>Five VLANs on four Catalyst switches with router-on-a-stick on a Cisco C8200, a FreePBX server per branch, and a full mesh of PJSIP trunks to every site.</p></div><div class="card mine"><h3>My part</h3><p>I deployed FreePBX-KD and extensions 1001–1003, built the KD trunks and outbound routes to MA, AT and CME, set up caller ID and the KD directory, and co-wrote the report.</p></div></div>
+      </section>
+      <section id="architecture">
+        <h2>Architecture</h2>
+        <figure><img src="../images/projects/voip-physical.jpg" alt="Physical topology of the multi-branch VoIP network with a Cisco C8200 router, Catalyst switches, FreePBX servers and Cisco CME" loading="lazy"><figcaption>Physical layout: one C8200 router, four Catalyst switches and a server per branch.</figcaption></figure><div class="fig2"><figure><img src="../images/projects/voip-voice.jpg" alt="Voice topology showing the SIP trunk mesh between the three FreePBX servers and Cisco CME" loading="lazy"><figcaption>Voice: the trunk mesh and dial plan.</figcaption></figure><figure><img src="../images/projects/voip-virtual.jpg" alt="Virtual topology showing the VLANs and subnets of each branch" loading="lazy"><figcaption>Virtual: VLANs and subnets.</figcaption></figure></div><div class="tbl-wrap"><table><thead><tr><th>VLAN</th><th>Subnet</th><th>Site</th><th>Gateway</th></tr></thead><tbody><tr><td>10</td><td><code>172.16.4.0/24</code></td><td>Branch KD</td><td><code>172.16.4.1</code></td></tr><tr><td>20</td><td><code>172.16.5.0/24</code></td><td>Branch MA</td><td><code>172.16.5.1</code></td></tr><tr><td>30</td><td><code>172.16.6.0/24</code></td><td>Branch AT</td><td><code>172.16.6.1</code></td></tr><tr><td>40</td><td><code>172.16.7.0/24</code></td><td>CME site (DHCP option 150)</td><td><code>172.16.7.1</code></td></tr><tr><td>99</td><td><code>172.16.99.0/24</code></td><td>Device management</td><td><code>172.16.99.1</code></td></tr></tbody></table></div>
+      </section>
+      <section id="config">
+        <h2>Key configuration</h2>
+        <div class="config"><div class="kv"><h3>Dial plan</h3><dl><dt>1XXX</dt><dd>Branch KD (FreePBX-KD)</dd><dt>2XXX</dt><dd>Branch MA (FreePBX-MA)</dd><dt>3XXX</dt><dd>Branch AT (FreePBX-AT)</dd><dt>4XXX</dt><dd>CME site (Cisco CME)</dd></dl></div><div class="kv"><h3>Voice settings</h3><dl><dt>Trunks</dt><dd>PJSIP, full mesh</dd><dt>Codec</dt><dd>G.711 µ-law, 20 ms</dd><dt>Media</dt><dd>RTP over UDP</dd><dt>CME phones</dt><dd>SCCP, TCP 2000</dd><dt>CME SIP</dt><dd>UDP 5060</dd></dl></div></div>
+      </section>
+      <section id="testing">
+        <h2>Testing</h2>
+        <div class="tbl-wrap"><table><thead><tr><th>#</th><th>Test</th><th>Result</th><th></th></tr></thead><tbody><tr><td>T01</td><td>DHCP across all client VLANs</td><td>Leases issued in every pool</td><td><span class="pass">PASS</span></td></tr><tr><td>T02</td><td>Softphones on FreePBX-KD</td><td>1001 and 1002 registered</td><td><span class="pass">PASS</span></td></tr><tr><td>T03</td><td>Softphones on FreePBX-MA</td><td>2001 and 2002 registered</td><td><span class="pass">PASS</span></td></tr><tr><td>T04</td><td>Softphones on FreePBX-AT</td><td>3001 and 3002 registered</td><td><span class="pass">PASS</span></td></tr><tr><td>T05</td><td>CIPC on CME</td><td>Registered as 4001</td><td><span class="pass">PASS</span></td></tr><tr><td>T06</td><td>Calls within a branch</td><td>Connected on KD, MA and AT</td><td><span class="pass">PASS</span></td></tr><tr><td>T07</td><td>Calls between branches</td><td>2001 → 1001 and 2001 → 3001 connected</td><td><span class="pass">PASS</span></td></tr><tr><td>T08</td><td>Caller ID</td><td>“KD Phone 1” shown on the called phone</td><td><span class="pass">PASS</span></td></tr><tr><td>T09</td><td>Voicemail capture</td><td>G.711 RTP captured; 0 lost</td><td><span class="pass">PASS</span></td></tr><tr><td>T10</td><td>Call between FreePBX and CME</td><td>Configured; call not yet verified</td><td><span class="pass open">OPEN</span></td></tr></tbody></table></div>
+      </section>
+      <section id="analysis">
+        <h2>Packet analysis</h2>
+        <figure><img src="../images/projects/voip-waveform.jpg" alt="Waveform of the voicemail audio decoded from the Wireshark capture" loading="lazy"><figcaption>Voicemail audio decoded from the Wireshark capture.</figcaption></figure><p>A capture of voicemail playback showed G.711 µ-law in 20 ms packets, 959 packets in one direction, 0 lost and 0.2 ms mean jitter, well inside what a call needs to sound clear.</p>
+      </section>
+      <section id="lessons">
+        <h2>Lessons learned</h2>
+        <div class="callout"><strong>Check the port, not just the address.</strong> The review found the FreePBX-to-CME trunks pointed at CME's SCCP port (2000) instead of its SIP port (5060). That explains the open test, and the report documents the fix.</div>
+      </section>
+
+      <section id="skills">
+        <h2>Skills</h2>
+        <ul class="chips"><li>FreePBX</li><li>Cisco CME</li><li>SIP / PJSIP</li><li>VLANs &amp; 802.1Q</li><li>Inter-VLAN Routing</li><li>DHCP</li><li>Wireshark</li><li>RTP / G.711</li><li>Cisco IOS</li><li>Troubleshooting</li></ul>
+      </section>
+
+      <div class="cta">
+        <div><h2>Want the full detail?</h2><p>The 58-page report has every setting, screenshot and test.</p></div>
+        <div class="btn-row"><a class="btn btn-green" href="Multi-Branch-VoIP-Network-Report.pdf" target="_blank" rel="noopener">Open report (PDF)</a><a class="btn btn-outline" href="Multi-Branch-VoIP-Network-Report.pdf" download>Download</a></div>
+      </div>
+
+      <nav class="next" aria-label="More projects"><a href="ipsec-vpn.html"><small>← Previous project</small>Secure Site-to-Site IPsec VPN with Cisco Firepower</a><a class="right" href="multi-site-ad-exchange.html"><small>Next project →</small>Multi-Site Active Directory &amp; Exchange Server 2019</a></nav>
+
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-row">
+    <p>&copy; <span id="year">2026</span> Kartikay Dhir. Oshawa, Ontario.</p>
+    <p><a href="https://www.linkedin.com/in/kartikaydhir/" target="_blank" rel="noopener">LinkedIn</a><a href="mailto:kartikay_dhir@icloud.com">Email</a></p>
+  </div>
+</footer>
+
+</body>
+</html>

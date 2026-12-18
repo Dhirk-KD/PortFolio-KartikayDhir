@@ -1,0 +1,101 @@
+<!-- Case-study page. Built from scripts/casestudies.py; to add a project, copy this file and change the text. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Secure Site-to-Site IPsec VPN with Cisco Firepower | Kartikay Dhir</title>
+  <meta name="description" content="A two-site IKEv2 IPsec VPN on Cisco Firepower 1010 firewalls with DMZ segmentation, NAT and Snort IPS. 10 of 10 tests passed.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap">
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="../js/main.js" defer></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="brand" href="../index.html"><span class="brand-mark">KD</span><span class="brand-name">Kartikay Dhir</span></a>
+    <button class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+    <nav id="menu" class="menu">
+      <a href="../index.html">Home</a>
+      <a href="../experience.html">Experience</a>
+      <a href="../projects.html" class="active" aria-current="page">Projects</a>
+      <a href="../contact.html">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="cs-hero">
+  <div class="wrap">
+    <p class="crumbs"><a href="../projects.html">Projects</a> &nbsp;/&nbsp; Networking</p>
+    <span class="academic-badge" title="Academic project: Computer Systems Technology, Durham College"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v6"/></svg>Academic project</span>
+    <h1>Secure Site-to-Site IPsec VPN with Cisco Firepower</h1>
+    <p class="lede">Two offices joined by an encrypted IKEv2 tunnel, with each site's web server isolated in a DMZ, internet access through NAT, and intrusion prevention on every allowed connection.</p>
+    <dl class="facts"><div><dt>My role</dt><dd>Head Office Manager</dd></div><div><dt>Team</dt><dd>4 people</dd></div><div><dt>When</dt><dd>Nov – Dec 2026</dd></div><div><dt>Platform</dt><dd>Firepower 1010 (FTD)</dd></div></dl>
+  </div>
+</section>
+
+<div class="wrap"><div class="stats"><div class="stat"><b>10 / 10</b><span>acceptance tests passed</span></div><div class="stat"><b>0%</b><span>packet loss across the tunnel</span></div><div class="stat"><b>AES-256</b><span>IKEv2 · SHA-256 · DH group 14</span></div><div class="stat"><b>7 rules</b><span>access policy, default deny</span></div></div></div>
+
+<section class="section">
+  <div class="wrap cs-layout">
+
+    <aside class="toc">
+      <p>On this page</p>
+      <a href="#overview">Overview</a><a href="#architecture">Architecture</a><a href="#config">Key configuration</a><a href="#testing">Testing</a><a href="#lessons">Lessons learned</a><a href="#skills">Skills</a>
+      <a class="btn btn-green" href="Secure-Site-to-Site-IPsec-VPN-Report.pdf" target="_blank" rel="noopener">Full report (PDF)</a>
+    </aside>
+
+    <div class="cs-body">
+      <section id="overview">
+        <h2>Overview</h2>
+        <div class="three"><div class="card"><h3>The challenge</h3><p>A Toronto head office and an Oshawa branch needed private traffic between them, public web servers that couldn't reach internal users, and logging of every blocked attempt.</p></div><div class="card"><h3>What we built</h3><p>A Firepower 1010 at each site, managed with FDM, with Inside, DMZ and management zones. A Cisco router simulated the ISP between them.</p></div><div class="card mine"><h3>My part</h3><p>I configured the Head Office firewall end to end (zones, routing, NAT, the access policy, the VPN and IPS), matched the VPN with the branch, and wrote the report.</p></div></div>
+      </section>
+      <section id="architecture">
+        <h2>Architecture</h2>
+        <figure><img src="../images/projects/vpn-topology.jpg" alt="Network topology of the secure site-to-site IPsec VPN between the Toronto head office and the Oshawa branch office" loading="lazy"><figcaption>Two sites, each with Inside, DMZ and management networks, joined by an IPsec tunnel over the simulated ISP.</figcaption></figure><div class="tbl-wrap"><table><thead><tr><th>Zone</th><th>Head Office</th><th>Branch Office</th><th>Purpose</th></tr></thead><tbody><tr><td>Inside</td><td><code>192.168.95.0/24</code></td><td><code>192.168.96.0/24</code></td><td>Internal users, VPN-protected</td></tr><tr><td>DMZ</td><td><code>172.16.95.0/24</code></td><td><code>172.16.96.0/24</code></td><td>Public web server</td></tr><tr><td>Management</td><td><code>192.168.45.0/24</code></td><td><code>192.168.45.0/24</code></td><td>Out-of-band FDM access</td></tr></tbody></table></div>
+      </section>
+      <section id="config">
+        <h2>Key configuration</h2>
+        <p>The settings that make the design work.</p><div class="config"><div class="kv"><h3>Site-to-site VPN (Head Office)</h3><dl><dt>IKE version</dt><dd>IKEv2</dd><dt>Encryption</dt><dd>AES-256</dd><dt>Integrity / PRF</dt><dd>SHA-256</dd><dt>DH group</dt><dd>14</dd><dt>Local network</dt><dd><code>192.168.95.0/24</code></dd><dt>Remote network</dt><dd><code>192.168.96.0/24</code></dd><dt>Pre-shared key</dt><dd>Hidden</dd></dl></div><div class="kv"><h3>NAT rules, in order</h3><dl><dt>1. NAT-Exempt-VPN</dt><dd>HO Inside → BO Inside, unchanged</dd><dt>2. PAT-Inside</dt><dd>Inside → outside interface</dd><dt>3. PAT-DMZ</dt><dd>DMZ → outside interface</dd><dt>4. Static-DMZ-Web</dt><dd><code>172.16.95.10</code> ↔ <code>201.4.11.5</code></dd></dl></div></div>
+      </section>
+      <section id="testing">
+        <h2>Testing</h2>
+        <div class="tbl-wrap"><table><thead><tr><th>#</th><th>Test</th><th>Result</th><th></th></tr></thead><tbody><tr><td>T01</td><td>IKEv2 / IPsec security associations</td><td>Tunnel up; packets encrypted and decrypted</td><td><span class="pass">PASS</span></td></tr><tr><td>T02</td><td>HO Inside → BO Inside</td><td>4/4 replies, 0% loss</td><td><span class="pass">PASS</span></td></tr><tr><td>T03</td><td>BO Inside → HO Inside</td><td>4/4 replies, 0% loss</td><td><span class="pass">PASS</span></td></tr><tr><td>T04</td><td>Browse the remote DMZ web server</td><td>Page loads via public NAT</td><td><span class="pass">PASS</span></td></tr><tr><td>T05</td><td>Interfaces and default routes</td><td>All up; ISP reachable</td><td><span class="pass">PASS</span></td></tr><tr><td>T06</td><td>NAT rules and translations</td><td>Rules matched for Inside and DMZ</td><td><span class="pass">PASS</span></td></tr><tr><td>T07</td><td>Inside → DMZ</td><td>Blocked, 100% loss</td><td><span class="pass">PASS</span></td></tr><tr><td>T08</td><td>Inside → Internet via PAT</td><td>ISP reachable from internal hosts</td><td><span class="pass">PASS</span></td></tr><tr><td>T09</td><td>DMZ → Inside; DMZ outbound</td><td>Blocked; only HTTP/HTTPS out</td><td><span class="pass">PASS</span></td></tr><tr><td>T10</td><td>IPS and logging</td><td>Events recorded on both firewalls</td><td><span class="pass">PASS</span></td></tr></tbody></table></div>
+      </section>
+      <section id="lessons">
+        <h2>Lessons learned</h2>
+        <div class="callout"><strong>Rule order matters.</strong> The NAT exemption has to sit above the PAT rules. Otherwise VPN traffic gets translated first and never matches the tunnel, so the VPN looks up but nothing passes.</div>
+      </section>
+
+      <section id="skills">
+        <h2>Skills</h2>
+        <ul class="chips"><li>Cisco Firepower (FTD)</li><li>Firepower Device Manager</li><li>IPsec / IKEv2</li><li>Site-to-Site VPN</li><li>NAT / PAT</li><li>Firewall Policy</li><li>Snort IPS</li><li>DMZ Segmentation</li><li>Cisco IOS</li><li>Troubleshooting</li></ul>
+      </section>
+
+      <div class="cta">
+        <div><h2>Want the full detail?</h2><p>The 48-page report has every setting, screenshot and test.</p></div>
+        <div class="btn-row"><a class="btn btn-green" href="Secure-Site-to-Site-IPsec-VPN-Report.pdf" target="_blank" rel="noopener">Open report (PDF)</a><a class="btn btn-outline" href="Secure-Site-to-Site-IPsec-VPN-Report.pdf" download>Download</a></div>
+      </div>
+
+      <nav class="next" aria-label="More projects"><a href="../projects.html"><small>← Back to</small>All projects</a><a class="right" href="multi-branch-voip.html"><small>Next project →</small>Multi-Branch VoIP Network with FreePBX &amp; Cisco CME</a></nav>
+
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-row">
+    <p>&copy; <span id="year">2026</span> Kartikay Dhir. Oshawa, Ontario.</p>
+    <p><a href="https://www.linkedin.com/in/kartikaydhir/" target="_blank" rel="noopener">LinkedIn</a><a href="mailto:kartikay_dhir@icloud.com">Email</a></p>
+  </div>
+</footer>
+
+</body>
+</html>

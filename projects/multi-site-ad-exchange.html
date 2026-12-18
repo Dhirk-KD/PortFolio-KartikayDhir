@@ -1,0 +1,101 @@
+<!-- Case-study page. Built from scripts/casestudies.py; to add a project, copy this file and change the text. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Multi-Site Active Directory & Exchange Server 2019 | Kartikay Dhir</title>
+  <meta name="description" content="A two-site Windows Server 2022 domain for a 100-employee company, extended with Exchange Server 2019 and tested end to end.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap">
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="../js/main.js" defer></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="brand" href="../index.html"><span class="brand-mark">KD</span><span class="brand-name">Kartikay Dhir</span></a>
+    <button class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+    <nav id="menu" class="menu">
+      <a href="../index.html">Home</a>
+      <a href="../experience.html">Experience</a>
+      <a href="../projects.html" class="active" aria-current="page">Projects</a>
+      <a href="../contact.html">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="cs-hero">
+  <div class="wrap">
+    <p class="crumbs"><a href="../projects.html">Projects</a> &nbsp;/&nbsp; Network Administration</p>
+    <span class="academic-badge" title="Academic project: INFT 3107 Network Administration 3, Durham College"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v6"/></svg>Academic project</span>
+    <h1>Multi-Site Active Directory &amp; Exchange Server 2019</h1>
+    <p class="lede">A two-site Windows Server 2022 domain for a 100-employee company, with tuned replication between offices, central policy, and Exchange Server 2019 mail behind an Edge Transport server.</p>
+    <dl class="facts"><div><dt>My role</dt><dd>Network Architect &amp; Server Admin</dd></div><div><dt>Team</dt><dd>4 people</dd></div><div><dt>When</dt><dd>Sep – Dec 2026</dd></div><div><dt>Platform</dt><dd>Windows Server 2022</dd></div></dl>
+  </div>
+</section>
+
+<div class="wrap"><div class="stats"><div class="stat"><b>2 sites</b><span>Toronto and Vancouver</span></div><div class="stat"><b>0</b><span>replication failures (repadmin)</span></div><div class="stat"><b>7</b><span>servers and clients</span></div><div class="stat"><b>100</b><span>employees in the design</span></div></div></div>
+
+<section class="section">
+  <div class="wrap cs-layout">
+
+    <aside class="toc">
+      <p>On this page</p>
+      <a href="#overview">Overview</a><a href="#architecture">Architecture</a><a href="#config">Key configuration</a><a href="#testing">Validation</a><a href="#lessons">Lessons learned</a><a href="#skills">Skills</a>
+      <a class="btn btn-green" href="Multi-Site-AD-Exchange-Project.pdf" target="_blank" rel="noopener">Full report (PDF)</a>
+    </aside>
+
+    <div class="cs-body">
+      <section id="overview">
+        <h2>Overview</h2>
+        <div class="three"><div class="card"><h3>The challenge</h3><p>A fictional company with a Toronto head office and a Vancouver branch needed one domain across both sites, managed policy and file access, and company email.</p></div><div class="card"><h3>What we built</h3><p>Two domain controllers with DNS and DHCP, AD sites with a tuned site link, Group Policy, file shares, backup, and Exchange 2019 with a Mailbox and an Edge server.</p></div><div class="card mine"><h3>My part</h3><p>I designed the topology and IP plan, hosted the primary domain controller and the Exchange Mailbox server, and set up DHCP and AD Sites and Services.</p></div></div>
+      </section>
+      <section id="architecture">
+        <h2>Architecture</h2>
+        <div class="fig2"><figure><img src="../images/projects/adx-topology.jpg" alt="Network topology of the multi-site Active Directory and Exchange Server 2019 lab" loading="lazy"><figcaption>Two sites on one shared network.</figcaption></figure><figure><img src="../images/projects/adx-mailflow.jpg" alt="Exchange mail-flow diagram: Edge Transport, Mailbox server, domain controller and clients" loading="lazy"><figcaption>Mail flow through the Edge and Mailbox servers.</figcaption></figure></div><div class="tbl-wrap"><table><thead><tr><th>Server</th><th>Role</th><th>Site</th><th>IP address</th></tr></thead><tbody><tr><td>KD-DC01</td><td>Primary DC, DNS, DHCP, FSMO roles</td><td>Toronto</td><td><code>172.30.20.96</code></td></tr><tr><td>VP-DC02</td><td>Secondary DC, Global Catalog</td><td>Vancouver</td><td><code>172.30.20.95</code></td></tr><tr><td>SV-FS01</td><td>File and print server</td><td>Toronto</td><td><code>172.30.20.92</code></td></tr><tr><td>KD-EX01</td><td>Exchange 2019 Mailbox</td><td>Toronto</td><td><code>172.30.20.97</code></td></tr><tr><td>VP-EX02</td><td>Exchange 2019 Edge Transport</td><td>Vancouver</td><td><code>172.30.20.98</code></td></tr><tr><td>SP-CL01 / 02</td><td>Windows 11 clients</td><td>Both</td><td><code>172.30.20.101</code> / <code>.106</code></td></tr></tbody></table></div>
+      </section>
+      <section id="config">
+        <h2>Key configuration</h2>
+        <div class="config"><div class="kv"><h3>Active Directory</h3><dl><dt>Site link</dt><dd>TOR-VAN, cost 200</dd><dt>Replication</dt><dd>Every 60 minutes</dd><dt>DHCP pool</dt><dd><code>172.30.20.100–200</code></dd><dt>Group Policy</dt><dd>Password, desktop, USB</dd><dt>Recovery</dt><dd>AD Recycle Bin + backup</dd></dl></div><div class="kv"><h3>Exchange 2019</h3><dl><dt>Mailbox server</dt><dd>KD-EX01</dd><dt>Edge Transport</dt><dd>VP-EX02, EdgeSync</dd><dt>Web access</dt><dd>OWA and ECP over TLS</dd><dt>SMTP</dt><dd>Ports 25 and 2525</dd><dt>Restore</dt><dd>Recovery database</dd></dl></div></div>
+      </section>
+      <section id="testing">
+        <h2>Validation</h2>
+        <div class="tbl-wrap"><table><thead><tr><th>Area</th><th>What was checked</th><th>Evidence</th><th></th></tr></thead><tbody><tr><td>AD health</td><td>Both DCs promoted, 0 replication failures</td><td>repadmin</td><td><span class="pass">PASS</span></td></tr><tr><td>DNS</td><td>Forward and reverse zones; A, MX and PTR records</td><td>nslookup</td><td><span class="pass">PASS</span></td></tr><tr><td>DHCP</td><td>Scope and pool handing out leases</td><td>DHCP console</td><td><span class="pass">PASS</span></td></tr><tr><td>Group Policy</td><td>Policies linked at the right OUs</td><td>gpresult</td><td><span class="pass">PASS</span></td></tr><tr><td>Backup</td><td>AD Recycle Bin restore tested</td><td>ADAC</td><td><span class="pass">PASS</span></td></tr><tr><td>Mailbox</td><td>Database mounted, services running</td><td>Test-ServiceHealth</td><td><span class="pass">PASS</span></td></tr><tr><td>Mail flow</td><td>Test messages delivered</td><td>Get-MessageTrackingLog</td><td><span class="pass">PASS</span></td></tr><tr><td>Edge sync</td><td>Edge subscribed, status Normal</td><td>Test-EdgeSynchronization</td><td><span class="pass">PASS</span></td></tr></tbody></table></div>
+      </section>
+      <section id="lessons">
+        <h2>Lessons learned</h2>
+        <div class="callout"><strong>Exchange trusts DNS completely.</strong> Every test email failed with a PRX2 error until the protocol logs showed the server sending internal lookups to a public DNS server. Pointing it only at the domain controller restored mail flow.</div>
+      </section>
+
+      <section id="skills">
+        <h2>Skills</h2>
+        <ul class="chips"><li>Active Directory</li><li>Windows Server 2022</li><li>Exchange Server 2019</li><li>DNS</li><li>DHCP</li><li>Group Policy</li><li>AD Sites and Replication</li><li>PowerShell</li><li>Windows Server Backup</li><li>Windows Admin Center</li><li>Troubleshooting</li></ul>
+      </section>
+
+      <div class="cta">
+        <div><h2>Want the full detail?</h2><p>The 55-page report has every setting, screenshot and test.</p></div>
+        <div class="btn-row"><a class="btn btn-green" href="Multi-Site-AD-Exchange-Project.pdf" target="_blank" rel="noopener">Open report (PDF)</a><a class="btn btn-outline" href="Multi-Site-AD-Exchange-Project.pdf" download>Download</a></div>
+      </div>
+
+      <nav class="next" aria-label="More projects"><a href="multi-branch-voip.html"><small>← Previous project</small>Multi-Branch VoIP Network with FreePBX &amp; Cisco CME</a><a class="right" href="vetclinicdb.html"><small>Next project →</small>VetClinicDB – Veterinary Clinic Database</a></nav>
+
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-row">
+    <p>&copy; <span id="year">2026</span> Kartikay Dhir. Oshawa, Ontario.</p>
+    <p><a href="https://www.linkedin.com/in/kartikaydhir/" target="_blank" rel="noopener">LinkedIn</a><a href="mailto:kartikay_dhir@icloud.com">Email</a></p>
+  </div>
+</footer>
+
+</body>
+</html>

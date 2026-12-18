@@ -1,0 +1,105 @@
+<!-- Case-study page. Built from scripts/casestudies.py; to add a project, copy this file and change the text. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VetClinicDB – Veterinary Clinic Database | Kartikay Dhir</title>
+  <meta name="description" content="An 11-table, 3NF SQL Server database with constraints, 2,380 rows of test data and rollback-safe transactions.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap">
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="../js/main.js" defer></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="brand" href="../index.html"><span class="brand-mark">KD</span><span class="brand-name">Kartikay Dhir</span></a>
+    <button class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+    <nav id="menu" class="menu">
+      <a href="../index.html">Home</a>
+      <a href="../experience.html">Experience</a>
+      <a href="../projects.html" class="active" aria-current="page">Projects</a>
+      <a href="../contact.html">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="cs-hero">
+  <div class="wrap">
+    <p class="crumbs"><a href="../projects.html">Projects</a> &nbsp;/&nbsp; Databases</p>
+    <span class="academic-badge" title="Academic project: INFT 3105 Database Management, Durham College"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v6"/></svg>Academic project</span>
+    <h1>VetClinicDB – Veterinary Clinic Database</h1>
+    <p class="lede">A SQL Server database for a veterinary clinic, covering owners, pets, vets, appointments, treatments, prescriptions and invoices, with business rules enforced inside the database.</p>
+    <dl class="facts"><div><dt>My role</dt><dd>Sole designer and developer</dd></div><div><dt>Team</dt><dd>Individual</dd></div><div><dt>When</dt><dd>Sep – Dec 2026</dd></div><div><dt>Platform</dt><dd>Microsoft SQL Server</dd></div></dl>
+  </div>
+</section>
+
+<div class="wrap"><div class="stats"><div class="stat"><b>11 tables</b><span>normalized to 3NF</span></div><div class="stat"><b>2,380</b><span>rows of test data</span></div><div class="stat"><b>3</b><span>transactions, 5 tables each</span></div><div class="stat"><b>4 / 4</b><span>verification tests passed</span></div></div></div>
+
+<section class="section">
+  <div class="wrap cs-layout">
+
+    <aside class="toc">
+      <p>On this page</p>
+      <a href="#overview">Overview</a><a href="#architecture">Data model</a><a href="#config">Transactions</a><a href="#testing">Testing</a><a href="#lessons">Lessons learned</a><a href="#skills">Skills</a>
+      <a class="btn btn-green" href="VetClinicDB-Project-Report.pdf" target="_blank" rel="noopener">Full report (PDF)</a>
+    </aside>
+
+    <div class="cs-body">
+      <section id="overview">
+        <h2>Overview</h2>
+        <div class="three"><div class="card"><h3>The challenge</h3><p>A clinic's visits touch many records at once: the visit, treatments, a prescription, stock and the invoice. A half-saved visit leaves the records wrong.</p></div><div class="card"><h3>What I built</h3><p>A nine-table schema, normalized to 11 tables in 3NF, with keys, CHECK and UNIQUE constraints, a computed invoice total, and three all-or-nothing transactions.</p></div><div class="card mine"><h3>Result</h3><p>Bad input is rejected by the database itself, and a failed checkout or refund leaves no trace, which the tests proved by forcing failures.</p></div></div>
+      </section>
+      <section id="architecture">
+        <h2>Data model</h2>
+        <figure><img src="../images/projects/vet-er-diagram.jpg" alt="Entity-relationship diagram of VetClinicDB showing 11 tables in 3NF" loading="lazy"><figcaption>The final 11-table design in third normal form.</figcaption></figure><div class="tbl-wrap"><table><thead><tr><th>Table</th><th>Rows</th></tr></thead><tbody><tr><td>Owners</td><td>400</td></tr><tr><td>Pets</td><td>400</td></tr><tr><td>Appointments</td><td>400</td></tr><tr><td>AppointmentTreatments</td><td>400</td></tr><tr><td>Invoices</td><td>400</td></tr><tr><td>Prescriptions</td><td>350</td></tr><tr><td>Veterinarians · Treatments · Medications</td><td>10 each</td></tr><tr><td><strong>Total</strong></td><td><strong>2,380</strong></td></tr></tbody></table></div>
+      </section>
+      <section id="config">
+        <h2>Transactions</h2>
+        <div class="tbl-wrap"><table><thead><tr><th>Transaction</th><th>What it does</th><th>Failure handling</th></tr></thead><tbody><tr><td>1. New client registration</td><td>Adds postal code and breed if new, registers owner and pet, books the first visit</td><td>Rolls back so no owner is left without a pet</td></tr><tr><td>2. Visit checkout</td><td>Records treatments and a prescription, deducts stock, creates a paid invoice</td><td>Over-dispensing breaks a stock CHECK (error 547) and undoes everything</td></tr><tr><td>3. Refund</td><td>Returns stock, removes lines, marks the invoice refunded, cancels the visit</td><td>A guard clause (error 50003) rejects a second refund</td></tr></tbody></table></div><div class="code"><div class="code-bar">Transaction 3: refund guard (T-SQL)</div><pre><code>IF NOT EXISTS (SELECT 1 FROM Appointments a
+               JOIN Invoices i ON i.AppointmentID = a.AppointmentID
+               WHERE a.AppointmentID = @ApptID
+                 AND a.Status = 'Completed' AND i.PaymentStatus = 'Paid')
+    THROW 50003, 'Refund rejected: visit is not Completed with a Paid invoice.', 1;</code></pre></div>
+      </section>
+      <section id="testing">
+        <h2>Testing</h2>
+        <div class="tbl-wrap"><table><thead><tr><th>#</th><th>Question</th><th>Result</th><th></th></tr></thead><tbody><tr><td>1</td><td>Does every table hold the planned number of rows?</td><td>Counts match the plan (2,380 total)</td><td><span class="pass">PASS</span></td></tr><tr><td>2</td><td>Was a new client saved across all five tables?</td><td>Owner, pet, breed and visit linked by keys</td><td><span class="pass">PASS</span></td></tr><tr><td>3</td><td>Does a failed checkout leave the data unchanged?</td><td>Error 547; every change rolled back</td><td><span class="pass">PASS</span></td></tr><tr><td>4</td><td>Is a second refund rejected?</td><td>Error 50003; nothing changed</td><td><span class="pass">PASS</span></td></tr></tbody></table></div>
+      </section>
+      <section id="lessons">
+        <h2>Lessons learned</h2>
+        <div class="callout"><strong>Let the database enforce the rules.</strong> Putting the stock limit in a CHECK constraint meant the bad checkout failed on its own, and the transaction turned that failure into a clean rollback instead of half-saved data.</div>
+      </section>
+
+      <section id="skills">
+        <h2>Skills</h2>
+        <ul class="chips"><li>Microsoft SQL Server</li><li>T-SQL</li><li>Database Design</li><li>Normalization (3NF)</li><li>ER Diagrams</li><li>Transactions (ACID)</li><li>Data Integrity</li><li>SSMS</li></ul>
+      </section>
+
+      <div class="cta">
+        <div><h2>Want the full detail?</h2><p>The 15-page report has every setting, screenshot and test.</p></div>
+        <div class="btn-row"><a class="btn btn-green" href="VetClinicDB-Project-Report.pdf" target="_blank" rel="noopener">Open report (PDF)</a><a class="btn btn-outline" href="VetClinicDB-Project-Report.pdf" download>Download</a></div>
+      </div>
+
+      <nav class="next" aria-label="More projects"><a href="multi-site-ad-exchange.html"><small>← Previous project</small>Multi-Site Active Directory &amp; Exchange Server 2019</a><a class="right" href="active-directory-lab.html"><small>Next project →</small>Active Directory &amp; Enterprise Security Lab</a></nav>
+
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-row">
+    <p>&copy; <span id="year">2026</span> Kartikay Dhir. Oshawa, Ontario.</p>
+    <p><a href="https://www.linkedin.com/in/kartikaydhir/" target="_blank" rel="noopener">LinkedIn</a><a href="mailto:kartikay_dhir@icloud.com">Email</a></p>
+  </div>
+</footer>
+
+</body>
+</html>

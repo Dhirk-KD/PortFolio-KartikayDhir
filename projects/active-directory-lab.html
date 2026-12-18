@@ -1,0 +1,97 @@
+<!-- Case-study page. Built from scripts/casestudies.py; to add a project, copy this file and change the text. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Active Directory & Enterprise Security Lab | Kartikay Dhir</title>
+  <meta name="description" content="A Windows Server 2022 domain with Group Policy, department file shares, security auditing and troubleshooting tests.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap">
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="../js/main.js" defer></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="brand" href="../index.html"><span class="brand-mark">KD</span><span class="brand-name">Kartikay Dhir</span></a>
+    <button class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+    <nav id="menu" class="menu">
+      <a href="../index.html">Home</a>
+      <a href="../experience.html">Experience</a>
+      <a href="../projects.html" class="active" aria-current="page">Projects</a>
+      <a href="../contact.html">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="cs-hero">
+  <div class="wrap">
+    <p class="crumbs"><a href="../projects.html">Projects</a> &nbsp;/&nbsp; Network Administration</p>
+    
+    <h1>Active Directory &amp; Enterprise Security Lab</h1>
+    <p class="lede">A Windows Server 2022 domain for a small organization, with department OUs, Group Policy, secure file shares and auditing of sensitive Finance data.</p>
+    <dl class="facts"><div><dt>My role</dt><dd>Sole builder</dd></div><div><dt>Team</dt><dd>Individual</dd></div><div><dt>When</dt><dd>Jan – Apr 2026</dd></div><div><dt>Platform</dt><dd>Windows Server 2022</dd></div></dl>
+  </div>
+</section>
+
+<div class="wrap"><div class="stats"><div class="stat"><b>3 OUs</b><span>Finance, HR and IT</span></div><div class="stat"><b>4 GPOs</b><span>security, drives and auditing</span></div><div class="stat"><b>5 tries</b><span>before account lockout</span></div><div class="stat"><b>4663</b><span>audit event captured</span></div></div></div>
+
+<section class="section">
+  <div class="wrap cs-layout">
+
+    <aside class="toc">
+      <p>On this page</p>
+      <a href="#overview">Overview</a><a href="#architecture">Architecture</a><a href="#testing">Testing</a><a href="#lessons">Troubleshooting</a><a href="#skills">Skills</a>
+      <a class="btn btn-green" href="Windows-Server-2022-AD-Project.pdf" target="_blank" rel="noopener">Full report (PDF)</a>
+    </aside>
+
+    <div class="cs-body">
+      <section id="overview">
+        <h2>Overview</h2>
+        <div class="three"><div class="card"><h3>The goal</h3><p>Build a domain the way a small company would run it: users by department, policies set centrally, and sensitive files that only the right people can open.</p></div><div class="card"><h3>What I built</h3><p>A domain controller with AD DS, DNS and DHCP, three department OUs, four Group Policy objects, NTFS-secured shares and file-access auditing.</p></div><div class="card mine"><h3>How I tested it</h3><p>I forced failures on purpose (lockouts, denied access, broken DNS) and confirmed each one with gpresult, auditpol and Event Viewer.</p></div></div>
+      </section>
+      <section id="architecture">
+        <h2>Architecture</h2>
+        <figure><img src="../images/projects/network-topology.jpg" alt="Network topology: DC01 running Windows Server 2022 for corp.local, two domain-joined clients, three organizational units, group policies and monitoring" loading="lazy"><figcaption>One domain controller and two domain-joined clients on an isolated virtual network.</figcaption></figure><div class="config"><div class="kv"><h3>Network</h3><dl><dt>Domain</dt><dd><code>corp.local</code></dd><dt>Network</dt><dd><code>192.168.10.0/24</code></dd><dt>Domain controller</dt><dd>DC01, <code>192.168.10.10</code></dd><dt>Clients</dt><dd>CLIENT01, CLIENT02 (DHCP)</dd><dt>DHCP scope</dt><dd>Corp-Network</dd></dl></div><div class="kv"><h3>Group Policy</h3><dl><dt>Default Domain Policy</dt><dd>Password and lockout rules</dd><dt>User_Security_GPO</dt><dd>Control Panel block, screen lock</dd><dt>Drive_Mapping_HR</dt><dd>Department drive, item-level targeting</dd><dt>Audit_finance_Access</dt><dd>File-system auditing</dd></dl></div></div>
+      </section>
+      <section id="testing">
+        <h2>Testing</h2>
+        <div class="tbl-wrap"><table><thead><tr><th>#</th><th>Test</th><th>Result</th><th></th></tr></thead><tbody><tr><td>1</td><td>Account lockout</td><td>Locked after 5 failed sign-ins</td><td><span class="pass">PASS</span></td></tr><tr><td>2</td><td>Unauthorized folder access</td><td>Access denied outside the right group</td><td><span class="pass">PASS</span></td></tr><tr><td>3</td><td>Policies applied on clients</td><td>Confirmed with gpresult /r</td><td><span class="pass">PASS</span></td></tr><tr><td>4</td><td>Department drive mapping</td><td>Drive appears for the right users</td><td><span class="pass">PASS</span></td></tr><tr><td>5</td><td>Finance file auditing</td><td>Event ID 4663 logged</td><td><span class="pass">PASS</span></td></tr></tbody></table></div>
+      </section>
+      <section id="lessons">
+        <h2>Troubleshooting</h2>
+        <div class="three"><div class="card"><h3>Policies failed on a client</h3><p>The client used an outside DNS server. Pointing it at the domain controller and re-registering DNS fixed it.</p></div><div class="card"><h3>Mapped drive missing</h3><p>Item-level targeting needed the right OU and group membership. Fixing both made the drive appear.</p></div><div class="card"><h3>No audit events</h3><p>Audit File System had to be enabled in Advanced Audit Policy and on the folder itself before Event 4663 appeared.</p></div></div>
+      </section>
+
+      <section id="skills">
+        <h2>Skills</h2>
+        <ul class="chips"><li>Active Directory</li><li>Windows Server 2022</li><li>Group Policy (GPO)</li><li>DNS</li><li>DHCP</li><li>NTFS Permissions</li><li>Security Auditing</li><li>Event Viewer</li><li>Identity and Access Management (IAM)</li></ul>
+      </section>
+
+      <div class="cta">
+        <div><h2>Want the full detail?</h2><p>The 17-page report has every setting, screenshot and test.</p></div>
+        <div class="btn-row"><a class="btn btn-green" href="Windows-Server-2022-AD-Project.pdf" target="_blank" rel="noopener">Open report (PDF)</a><a class="btn btn-outline" href="Windows-Server-2022-AD-Project.pdf" download>Download</a></div>
+      </div>
+
+      <nav class="next" aria-label="More projects"><a href="vetclinicdb.html"><small>← Previous project</small>VetClinicDB – Veterinary Clinic Database</a><a class="right" href="../projects.html"><small>Back to →</small>All projects</a></nav>
+
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-row">
+    <p>&copy; <span id="year">2026</span> Kartikay Dhir. Oshawa, Ontario.</p>
+    <p><a href="https://www.linkedin.com/in/kartikaydhir/" target="_blank" rel="noopener">LinkedIn</a><a href="mailto:kartikay_dhir@icloud.com">Email</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
