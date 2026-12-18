@@ -14,8 +14,7 @@ index.html       home: hero, about, education, skills (9 cards), certifications,
 experience.html  timeline of jobs (copy a <li class="t-item"> block to add one)
 projects.html    5 project cards with filter buttons: Networking, Network Administration, Databases.
                  Each card links to its case-study page and its PDF report.
-contact.html     contact form (sent by Formspree) plus email and LinkedIn links
-css/style.css    all styling      js/main.js  menu, resume pop-up, 3D tilt, project filters, contact form
+css/style.css    all styling      js/main.js  menu, dark mode, project search and filters, diagram zoom, topology
 
 images/logos/    company and school logos (bell, bestbuy, popeyes, fiveguys, durham)
 images/certs/    award and training certificates
@@ -44,13 +43,14 @@ ADD A PROJECT
 4. Update the "Previous project" / "Next project" links at the bottom of the neighbouring pages.
 Diagrams: about 1600 px wide JPGs in images/projects/. No page pictures of the PDF are needed.
 
-CONTACT FORM
-The form is not connected yet. Create a free form at formspree.io, then in contact.html replace
-YOUR_FORM_ID in action="https://formspree.io/f/YOUR_FORM_ID" with your form id.
-js/main.js checks the fields and sends the message without leaving the page.
+DARK MODE
+The moon/sun button in the menu switches dark mode and the browser remembers the choice.
+With no saved choice the site follows the visitor's device setting. All dark colours are in
+section 15 of css/style.css.
 
 THINGS TO EDIT
-- Email and LinkedIn: search all .html files for the old value and replace it.
+- Email and LinkedIn: they are in the footer of every page (and the home page); search all
+  .html files for the old value and replace it.
 - Resume: replace resume/Kartikay-Dhir-Resume.pdf and the page pictures in images/resume/.
 - Menu and footer are repeated in each page (including projects/*.html), so change them in every .html file.
 
