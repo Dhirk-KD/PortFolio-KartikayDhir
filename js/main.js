@@ -2,8 +2,8 @@
    main.js - small interactive bits
    1. Mobile menu open/close        6. Light / dark mode switch
    2. Pop-ups (resume)              7. Numbers that count up (case studies)
-   3. 3D tilt on hover              8. Project search (Projects page)
-   4. Project filters + card tilt   9. Click-to-zoom diagrams (case studies)
+   4. Project filters               8. Project search (Projects page)
+   11. Terminal (home page)         9. Click-to-zoom pictures
    5. Footer year                   10. Interactive topology (VPN case study)
    ===================================================== */
 
@@ -36,23 +36,7 @@ document.querySelectorAll('dialog').forEach((box) => {
   box.addEventListener('click', (e) => { if (e.target === box) box.close(); });
 });
 
-/* ---------- 3. 3D tilt on hover (mouse only, off for reduced motion) ---------- */
-const canTilt = window.matchMedia('(hover: hover)').matches &&
-                !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-if (canTilt) {
-  document.querySelectorAll('.card, .job-card:not(.p-card), .cert-fig img').forEach((el) => {
-    el.addEventListener('mousemove', (e) => {
-      const box = el.getBoundingClientRect();
-      const x = (e.clientX - box.left) / box.width  - 0.5;
-      const y = (e.clientY - box.top)  / box.height - 0.5;
-      el.style.transform = `perspective(900px) rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(x * 5).toFixed(2)}deg) translateY(-4px)`;
-    });
-    el.addEventListener('mouseleave', () => { el.style.transform = ''; });
-  });
-}
-
-/* ---------- 4. Projects page: filter buttons + 3D tilt with shine on the cards ---------- */
+/* ---------- 4. Projects page: filter buttons ---------- */
 /* A card shows when it matches the pressed filter button AND every word typed in the search box (section 8). */
 let projectFilter = 'all';
 function showProjects() {
@@ -77,26 +61,12 @@ document.querySelectorAll('.chip-btn').forEach((b) => {
   });
 });
 
-if (canTilt) {
-  document.querySelectorAll('.p-card').forEach((el) => {
-    el.addEventListener('mousemove', (e) => {
-      const r = el.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width  - 0.5;
-      const y = (e.clientY - r.top)  / r.height - 0.5;
-      el.style.transform = `perspective(1000px) rotateX(${(-y * 9).toFixed(2)}deg) rotateY(${(x * 9).toFixed(2)}deg) translateY(-8px)`;
-      const g = el.querySelector('.glare');
-      if (g) { g.style.setProperty('--gx', ((x + 0.5) * 100) + '%'); g.style.setProperty('--gy', ((y + 0.5) * 100) + '%'); }
-    });
-    el.addEventListener('mouseleave', () => { el.style.transform = ''; });
-  });
-}
-
 /* ---------- 5. Footer year ---------- */
 const year = document.getElementById('year');
 if (year) year.textContent = new Date().getFullYear();
 
 /* ---------- 6. Light / dark mode switch ----------
-   The choice is saved in the browser. With no saved choice, the site follows the device setting.
+   The choice is saved in the browser. With no saved choice, the site is dark.
    A small script in each page's <head> applies it before the page draws. */
 const themeBtn = document.querySelector('.theme-btn');
 function syncThemeBtn() {
@@ -149,7 +119,7 @@ if (search) {
 
 /* ---------- 9. Click-to-zoom diagrams (case-study pages) ----------
    Every picture inside a case-study figure opens full screen, with zoom buttons and drag to move around. */
-const zoomImgs = document.querySelectorAll('.cs-body figure img');
+const zoomImgs = document.querySelectorAll('.cs-body figure img, .cert-fig img, .cert-thumb');
 if (zoomImgs.length) {
   const dlg = document.createElement('dialog');
   dlg.className = 'zoom-dialog';
@@ -200,8 +170,8 @@ if (zoomImgs.length) {
     btn.addEventListener('click', () => {
       big.src = img.currentSrc || img.src;
       big.alt = img.alt;
-      const cap = btn.closest('figure').querySelector('figcaption');
-      dlg.querySelector('.zoom-title').textContent = cap ? cap.textContent : 'Diagram';
+      const fig = btn.closest('figure'), cap = fig && fig.querySelector('figcaption');
+      dlg.querySelector('.zoom-title').textContent = cap ? cap.textContent : img.alt;
       setZoom(0);
       dlg.showModal();
       stage.scrollTo(0, 0);
@@ -404,3 +374,36 @@ document.querySelectorAll('[data-sim="vpn"]').forEach((sim) => {
     n.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
   });
 });
+
+/* ---------- 11. Terminal on the home page ----------
+   To add a command, add a line to TERM. */
+const TERM = {
+  help: 'about  skills  projects  experience  certs  contact  clear',
+  about: 'IT Support student and former Bell field technician.\nCompleting Computer Systems Technology at Durham College, graduating April 2027.',
+  skills: 'windows-server/  active-directory/  group-policy-ntfs/  dns-dhcp/  linux/\ncisco-networking/  exchange-server/  voip/  troubleshooting/',
+  projects: 'ipsec-vpn/\n  Two offices, one encrypted tunnel. 10/10 tests passed.\nmulti-branch-voip/\n  FreePBX and Cisco CME on one dial plan. 9/10 tests passed.\nad-exchange-2019/\n  Two-site Windows domain with Exchange mail.\nvetclinicdb/\n  11-table SQL Server database.\nad-security-lab/\n  Windows Server 2022 domain with GPOs and auditing.',
+  experience: '2023-2025  Bell, Field Service Technician\n2023       Five Guys, Manager in Training\n2021-2023  Popeyes, Shift Manager\n2021       Best Buy, Geek Squad agent',
+  certs: '[ EARNED ]       Welcome to ServiceNow, Micro-Certification\n[ IN PROGRESS ]  CompTIA A+',
+  contact: 'kartikay_dhir@icloud.com\nlinkedin.com/in/kartikaydhir'
+};
+const term = document.getElementById('term');
+if (term) {
+  const out = term.querySelector('.term-out'), keys = term.querySelector('.term-keys'), box = term.querySelector('input');
+  const run = (raw) => {
+    const cmd = raw.trim(), key = cmd.toLowerCase();
+    if (!key) return;
+    if (key === 'clear') { out.textContent = ''; return; }
+    const p = document.createElement('p'), ps = document.createElement('span');
+    ps.className = 'ps'; ps.textContent = '$ ';
+    p.append(ps, cmd + '\n' + (Object.hasOwn(TERM, key) ? TERM[key] : cmd + ': command not found. Type help.'));
+    out.append(p);
+    out.scrollTop = out.scrollHeight;
+  };
+  Object.keys(TERM).slice(1).concat('clear').forEach((name) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = name; b.addEventListener('click', () => run(name));
+    keys.append(b);
+  });
+  term.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); run(box.value); box.value = ''; });
+  run('about');
+}
